@@ -17,11 +17,15 @@ const OFFROUTE_M = 60; // ab dieser Abweichung gilt man als "abseits der Route"
 let navActive = false;
 let navWatchId = null;
 let userMarker = null;
+let lastUserPos = null; // zuletzt bekannte GPS-Position (für "Zum Start")
 
 /** Verdrahtet den Navigations-Button (einmalig beim Start). */
 function initNavigation() {
   const btn = document.getElementById("navBtn");
   if (btn) btn.addEventListener("click", toggleNavigation);
+
+  const toStart = document.getElementById("navToStart");
+  if (toStart) toStart.addEventListener("click", navigateToStart);
 }
 
 function toggleNavigation() {
@@ -75,6 +79,7 @@ function stopNavigation() {
 function onPosition(pos) {
   const c = pos.coords;
   const here = { lat: c.latitude, lon: c.longitude };
+  lastUserPos = here;
 
   showUserMarker(here, c.heading);
   // Karte folgt der Position (Nordausrichtung; der Marker zeigt die Richtung).
@@ -99,6 +104,38 @@ function showUserMarker(here, heading) {
     userMarker.setLngLat([here.lon, here.lat]);
   }
   if (heading != null && !Number.isNaN(heading)) userMarker.setRotation(heading);
+}
+
+/** Entfernt den Standort-Marker (auch für den Aufzeichnen-Modus nutzbar). */
+function clearUserMarker() {
+  if (userMarker) {
+    userMarker.remove();
+    userMarker = null;
+  }
+}
+
+/**
+ * Routet von der aktuellen GPS-Position zum Startpunkt der geladenen Route und
+ * navigiert dorthin. (Ersetzt die aktive Route durch den Anfahrtsweg – die
+ * Tour danach einfach erneut unter „Routen“ starten.)
+ */
+function navigateToStart() {
+  if (state.trackPoints.length < 2) {
+    flashStatus("Keine Route geladen.", "warn");
+    return;
+  }
+  if (!lastUserPos) {
+    flashStatus("Warte auf GPS-Position …", "warn");
+    return;
+  }
+  const start = state.trackPoints[0];
+  state.waypoints = [
+    { lat: lastUserPos.lat, lon: lastUserPos.lon },
+    { lat: start.lat, lon: start.lon }
+  ];
+  renderWaypointMarkers();
+  requestRoute(); // berechnet den Anfahrtsweg und zeichnet ihn
+  flashStatus("Anfahrt zum Startpunkt wird berechnet …");
 }
 
 /** HUD aktualisieren: Tempo, Restdistanz, Ankunft, Off-Route. */

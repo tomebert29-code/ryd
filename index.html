@@ -201,6 +201,7 @@
           <div><span class="nav-hud__label">Ankunft in</span><span id="navEta" class="nav-hud__val">—</span></div>
         </div>
         <div id="navWarn" class="nav-hud__warn" style="display:none">⚠ Abseits der Route</div>
+        <button id="navToStart" class="nav-hud__btn">→ Zum Start navigieren</button>
       </div>
 
       <!-- Höhenprofil-Panel unten (M3). -->
@@ -217,6 +218,32 @@
         </div>
       </section>
     </main>
+
+    <!-- ===== Aufzeichnen-Sheet (nur mobil) ===== -->
+    <div class="record-sheet" id="recordSheet">
+      <div class="record-sheet__stats">
+        <div><small>Zeit</small><b id="recTime">0:00</b></div>
+        <div><small>Distanz</small><b id="recDist">0,0 km</b></div>
+        <div><small>Tempo</small><b id="recSpeed">– km/h</b></div>
+      </div>
+      <button class="btn btn--block" id="recToggle">Aufzeichnung starten</button>
+    </div>
+
+    <!-- ===== Untere Tab-Bar (nur mobil) ===== -->
+    <nav class="tabbar">
+      <button class="tab" id="tabCreate" aria-label="Strecke erstellen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8l-3-3L5 16l-1 4z"/><path d="M14 6l3 3"/></svg>
+        <span>Erstellen</span>
+      </button>
+      <button class="tab tab--primary" id="tabRecord" aria-label="Fahrt aufzeichnen">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="currentColor"/></svg>
+        <span>Aufzeichnen</span>
+      </button>
+      <button class="tab" id="tabRoutes" aria-label="Gespeicherte Routen">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v16l-5-3-5 3z"/></svg>
+        <span>Routen</span>
+      </button>
+    </nav>
 
   </div>
 
@@ -241,6 +268,7 @@
   <script src="js/storage.js"></script>
   <script src="js/map.js"></script>
   <script src="js/navigation.js"></script>
+  <script src="js/mobile.js"></script>
   <script src="js/app.js"></script>
 
   <!-- PWA: Service Worker registrieren (nur über http/https, nicht file://). -->

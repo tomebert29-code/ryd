@@ -229,13 +229,53 @@ select.input{cursor:pointer}
   filter:drop-shadow(0 0 2px rgba(0,0,0,.7));
 }
 
-/* nav-fab auf schmalen Screens (Sidebar oben) etwas tiefer */
-@media (max-width:760px){
-  .nav-fab{bottom:calc(var(--elevation-height) + 12px)}
-}
+/* ===== Mobile Tab-Bar / Record-Sheet – Basis (auf Desktop versteckt) ===== */
+.tabbar{display:none}
+.record-sheet{display:none}
+.nav-hud__btn{margin-top:8px;width:100%;background:var(--accent);color:#fff;border:none;border-radius:8px;padding:8px;font-weight:700;font-size:12px;cursor:pointer}
+@media (min-width:761px){ .mobile-only{display:none !important} }
 
-/* ===== Responsiv ===== */
+/* ===== Mobile-Layout (≤760px): Karte Vollbild, Sidebar als Bottom-Sheet ===== */
 @media (max-width:760px){
-  .app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
-  .sidebar{max-height:48vh}
+  .app{grid-template-columns:1fr;grid-template-rows:1fr}
+  .content{grid-template-rows:1fr}
+  .elevation{display:none} /* Höhenprofil auf dem Handy ausblenden (mehr Karte) */
+
+  /* Sidebar -> hochschiebbares Blatt über der Tab-Bar */
+  .sidebar{
+    position:fixed;left:0;right:0;bottom:58px;top:auto;width:auto;
+    max-height:70vh;border-right:none;border-top:1px solid var(--line);
+    border-radius:16px 16px 0 0;transform:translateY(115%);
+    transition:transform .25s ease;z-index:30;box-shadow:0 -12px 30px rgba(0,0,0,.55);
+  }
+  .sidebar--open{transform:translateY(0)}
+
+  /* untere Tab-Bar */
+  .tabbar{
+    display:flex;position:fixed;left:0;right:0;bottom:0;height:58px;z-index:40;
+    background:var(--bg);border-top:1px solid var(--line);
+  }
+  .tab{
+    flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    background:none;border:none;color:var(--muted);cursor:pointer;
+    font-family:"Space Mono",monospace;font-size:10px;text-transform:uppercase;letter-spacing:.04em;
+  }
+  .tab svg{width:24px;height:24px}
+  .tab--active{color:var(--text)}
+  .tab--active svg,.tab--primary svg{color:var(--accent)}
+
+  /* Aufzeichnen-Sheet */
+  .record-sheet{
+    display:none;position:fixed;left:0;right:0;bottom:58px;z-index:30;
+    background:var(--panel);border-top:1px solid var(--line);border-radius:16px 16px 0 0;
+    padding:16px 18px 20px;box-shadow:0 -12px 30px rgba(0,0,0,.55);
+  }
+  .record-sheet--open{display:block}
+  .record-sheet__stats{display:flex;justify-content:space-around;margin-bottom:14px}
+  .record-sheet__stats small{display:block;font-family:"Space Mono",monospace;font-size:10px;text-transform:uppercase;color:var(--muted);text-align:center}
+  .record-sheet__stats b{display:block;font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;text-align:center}
+
+  /* Karten-Controls über Tab-Bar/Sheets heben */
+  .nav-fab{bottom:74px}
+  .nav-hud{top:12px}
 }

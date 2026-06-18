@@ -176,6 +176,7 @@ function startApp() {
   initRouting();     // Routing + Wegpunkte
   initStorage();     // Gespeicherte Routen
   initNavigation();  // Live-Navigation (GPS)
+  initMobile();      // mobile Tab-Bar + Aufzeichnen
   initAccordion();   // einklappbare Sektionen
   initCardActions(); // Card-Links
 

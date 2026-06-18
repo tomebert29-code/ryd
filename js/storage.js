@@ -117,6 +117,10 @@ function renderSavedRoutes() {
     const actions = document.createElement("div");
     actions.className = "saved__actions";
     actions.appendChild(makeButton("Laden", () => loadSavedRoute(r.id)));
+    // "Starten" nur mobil (braucht GPS): Route laden + Navigation starten.
+    const startB = makeButton("▶ Starten", () => startSavedRoute(r.id));
+    startB.classList.add("mobile-only");
+    actions.appendChild(startB);
     actions.appendChild(makeButton("Umbenennen", () => startRename(r.id)));
     actions.appendChild(makeDeleteButton(r.id));
 
@@ -176,6 +180,13 @@ function loadSavedRoute(id) {
   refreshAll();
   fitToTrack();
   flashStatus(`Route „${route.name}“ geladen.`);
+}
+
+/** Lädt eine gespeicherte Route und startet direkt die GPS-Navigation (mobil). */
+function startSavedRoute(id) {
+  loadSavedRoute(id);
+  if (typeof closeMobileSheets === "function") closeMobileSheets();
+  if (typeof startNavigation === "function") startNavigation();
 }
 
 /** Inline-Umbenennen direkt im Listeneintrag (kein window.prompt). */

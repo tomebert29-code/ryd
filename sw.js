@@ -35,6 +35,7 @@ const SHELL = [
   "./js/storage.js",
   "./js/map.js",
   "./js/navigation.js",
+  "./js/mobile.js",
   "./js/app.js"
 ];
 

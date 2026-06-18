@@ -1,0 +1,159 @@
+/*
+  mobile.js – Mobile Bedienung: untere Tab-Bar + Bottom-Sheets + Aufzeichnen
+  --------------------------------------------------------------------------
+  Nur auf schmalen Screens sichtbar (Tab-Bar wird per CSS auf dem Desktop
+  ausgeblendet). Drei Tabs:
+    Erstellen   -> Planungs-Sheet (die Sidebar als hochschiebbares Blatt)
+    Aufzeichnen -> freie Fahrt per GPS aufnehmen (Live-Stats), danach speicherbar
+    Routen      -> gespeicherte Routen (eine starten / zum Start navigieren)
+*/
+
+let mobileTab = null; // aktiver Tab oder null
+
+function initMobile() {
+  document.getElementById("tabCreate").addEventListener("click", () => toggleTab("create"));
+  document.getElementById("tabRecord").addEventListener("click", () => toggleTab("record"));
+  document.getElementById("tabRoutes").addEventListener("click", () => toggleTab("routes"));
+  document.getElementById("recToggle").addEventListener("click", toggleRecord);
+}
+
+function toggleTab(name) {
+  setMobileTab(mobileTab === name ? null : name);
+}
+
+function setMobileTab(name) {
+  mobileTab = name;
+  const sidebar = document.querySelector(".sidebar");
+  const recSheet = document.getElementById("recordSheet");
+
+  // Tab-Markierung
+  [["create", "tabCreate"], ["record", "tabRecord"], ["routes", "tabRoutes"]].forEach(([t, id]) => {
+    document.getElementById(id).classList.toggle("tab--active", t === name);
+  });
+
+  // Sheets ein-/ausblenden
+  sidebar.classList.toggle("sidebar--open", name === "create" || name === "routes");
+  recSheet.classList.toggle("record-sheet--open", name === "record");
+
+  // Beim Routen-Tab die gespeicherten Routen aufklappen
+  if (name === "routes") {
+    const acc = document.getElementById("accSaved");
+    if (acc) {
+      acc.open = true;
+      setTimeout(() => acc.scrollIntoView({ block: "start", behavior: "smooth" }), 60);
+    }
+  }
+}
+
+/** Schließt alle mobilen Sheets (z.B. wenn die Navigation startet). */
+function closeMobileSheets() {
+  setMobileTab(null);
+}
+
+/* ===== Aufzeichnen (freie Fahrt per GPS) ===== */
+
+let recActive = false;
+let recWatch = null;
+let recTrack = [];
+let recStart = 0;
+let recTimer = null;
+
+function toggleRecord() {
+  if (recActive) stopRecord();
+  else startRecord();
+}
+
+function startRecord() {
+  if (!("geolocation" in navigator)) {
+    flashStatus("Kein GPS verfügbar.", "warn");
+    return;
+  }
+  if (!window.isSecureContext) {
+    flashStatus("GPS braucht HTTPS (oder localhost) – die installierte/online App nutzen.", "warn");
+    return;
+  }
+  if (typeof navActive !== "undefined" && navActive) stopNavigation();
+
+  recActive = true;
+  recTrack = [];
+  recStart = Date.now();
+
+  const btn = document.getElementById("recToggle");
+  btn.textContent = "Aufzeichnung stoppen";
+  btn.classList.add("btn--danger");
+
+  recTimer = setInterval(updateRecTime, 1000);
+  recWatch = navigator.geolocation.watchPosition(
+    onRecPos,
+    (err) => {
+      flashStatus("GPS-Fehler: " + err.message, "warn");
+      stopRecord();
+    },
+    { enableHighAccuracy: true, maximumAge: 1000, timeout: 12000 }
+  );
+  flashStatus("Aufzeichnung läuft …");
+}
+
+function onRecPos(pos) {
+  const c = pos.coords;
+  recTrack.push({ lat: c.latitude, lon: c.longitude, ele: c.altitude != null ? c.altitude : null });
+
+  showUserMarker({ lat: c.latitude, lon: c.longitude }, c.heading); // aus navigation.js
+  state.map.easeTo({
+    center: [c.longitude, c.latitude],
+    zoom: Math.max(state.map.getZoom(), 15),
+    duration: 500
+  });
+
+  // Aufgezeichnete Spur live auf der Karte zeichnen
+  state.trackPoints = recTrack.slice();
+  state.surfaceSegments = [];
+  state.activeSurfaceFilter = null;
+  updateRouteOnMap();
+
+  document.getElementById("recDist").textContent =
+    (totalDistance(recTrack) / 1000).toFixed(1).replace(".", ",") + " km";
+  document.getElementById("recSpeed").textContent =
+    c.speed != null && c.speed >= 0 ? Math.round(c.speed * 3.6) + " km/h" : "– km/h";
+}
+
+function updateRecTime() {
+  const s = Math.floor((Date.now() - recStart) / 1000);
+  const m = Math.floor(s / 60);
+  document.getElementById("recTime").textContent = m + ":" + String(s % 60).padStart(2, "0");
+}
+
+function stopRecord() {
+  recActive = false;
+  if (recWatch != null) {
+    navigator.geolocation.clearWatch(recWatch);
+    recWatch = null;
+  }
+  if (recTimer) {
+    clearInterval(recTimer);
+    recTimer = null;
+  }
+  if (typeof clearUserMarker === "function") clearUserMarker();
+
+  const btn = document.getElementById("recToggle");
+  btn.textContent = "Aufzeichnung starten";
+  btn.classList.remove("btn--danger");
+
+  if (recTrack.length >= 2) {
+    state.trackPoints = recTrack.slice();
+    state.surfaceSegments = [];
+    state.activeSurfaceFilter = null;
+    state.waypoints = [];
+    renderWaypointMarkers();
+    refreshAll();
+    fitToTrack();
+    flashStatus(
+      "Aufzeichnung beendet: " + (totalDistance(recTrack) / 1000).toFixed(1).replace(".", ",") +
+      " km – unter „Routen“ speicherbar.",
+      "ok"
+    );
+    setMobileTab("routes"); // dort kann man die Aufzeichnung benennen & speichern
+  } else {
+    flashStatus("Aufzeichnung zu kurz.", "warn");
+  }
+}
