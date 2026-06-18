@@ -50,6 +50,18 @@ function initStorage() {
     }
   });
 
+  const exportAllBtn = document.getElementById("exportAll");
+  if (exportAllBtn) exportAllBtn.addEventListener("click", exportAllRoutes);
+
+  const importInput = document.getElementById("importRoutes");
+  if (importInput) {
+    importInput.addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (f) importRoutes(f);
+      e.target.value = ""; // gleiche Datei erneut wählbar machen
+    });
+  }
+
   renderSavedRoutes();
 }
 
@@ -74,6 +86,60 @@ function saveCurrentRoute(name) {
   persistRoutes(routes);
   renderSavedRoutes();
   return true;
+}
+
+/** Macht aus einem Namen einen sicheren Dateinamen. */
+function sanitizeFilename(s) {
+  const out = (s || "route").replace(/[^a-z0-9äöüß \-_]/gi, "").trim().replace(/\s+/g, "-").slice(0, 60);
+  return out || "route";
+}
+
+/** Exportiert EINE gespeicherte Route als GPX-Datei. */
+function exportRouteGpx(id) {
+  const r = loadRoutes().find((x) => x.id === id);
+  if (!r) return;
+  const xml = buildGpx(r.points, r.name);
+  downloadFile(sanitizeFilename(r.name) + ".gpx", xml, "application/gpx+xml");
+  flashStatus(`„${r.name}“ als GPX exportiert.`, "ok");
+}
+
+/** Sichert ALLE gespeicherten Routen als JSON-Datei (Backup / Geräte-Umzug). */
+function exportAllRoutes() {
+  const routes = loadRoutes();
+  if (!routes.length) {
+    flashStatus("Keine gespeicherten Routen.", "warn");
+    return;
+  }
+  downloadFile("ryd-routen-backup.json", JSON.stringify(routes, null, 2), "application/json");
+  flashStatus(`${routes.length} Routen gesichert (JSON).`, "ok");
+}
+
+/** Importiert Routen aus einer JSON-Backup-Datei (werden zusammengeführt). */
+async function importRoutes(file) {
+  try {
+    const data = JSON.parse(await file.text());
+    if (!Array.isArray(data)) throw new Error("unerwartetes Format");
+    const routes = loadRoutes();
+    let added = 0;
+    data.forEach((r) => {
+      if (r && Array.isArray(r.points) && r.points.length >= 2) {
+        routes.push({
+          id: nextRouteId(routes),
+          name: r.name || "Importierte Route",
+          points: r.points,
+          surfaceSegments: Array.isArray(r.surfaceSegments) ? r.surfaceSegments : [],
+          profile: r.profile || "bike",
+          savedAt: r.savedAt || new Date().toISOString()
+        });
+        added++;
+      }
+    });
+    persistRoutes(routes);
+    renderSavedRoutes();
+    flashStatus(added ? `${added} Route(n) importiert.` : "Keine gültigen Routen in der Datei.", added ? "ok" : "warn");
+  } catch (err) {
+    flashStatus("Import fehlgeschlagen: " + err.message, "warn");
+  }
 }
 
 /** Schlägt einen Routennamen vor: aus Von/Nach, sonst aus km + Datum. */
@@ -188,6 +254,7 @@ function renderSavedRoutes() {
     const more = document.createElement("div");
     more.className = "saved__more";
     more.style.display = "none";
+    more.appendChild(makeButton("GPX exportieren", () => exportRouteGpx(r.id)));
     more.appendChild(makeButton("Umbenennen", () => startRename(r.id)));
     more.appendChild(makeDeleteButton(r.id));
 
