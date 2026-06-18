@@ -40,8 +40,8 @@
         </div>
       </header>
 
-      <!-- ===== Streckenübersicht-Card (erscheint, sobald eine Route da ist) ===== -->
-      <section class="route-card" id="routeCard" style="display:none">
+      <!-- ===== Streckenübersicht-Card (Plan-Screen) ===== -->
+      <section class="route-card" id="routeCard" data-screen="plan" style="display:none">
         <div class="route-card__head">
           <span class="route-card__distance" id="cardDistance">0 km</span>
           <span class="badge" id="cardDifficulty">–</span>
@@ -74,8 +74,8 @@
         </div>
       </section>
 
-      <!-- ===== Ort suchen (immer offen) ===== -->
-      <section class="panel">
+      <!-- ===== Ort suchen (Plan-Screen) ===== -->
+      <section class="panel" data-screen="plan">
         <h2 class="panel__title">Ort suchen</h2>
         <div class="field-row">
           <input id="searchInput" class="input" type="text" placeholder="Ort oder Adresse …" />
@@ -84,8 +84,8 @@
         <ul id="searchResults" class="results"></ul>
       </section>
 
-      <!-- ===== Route planen (immer offen) ===== -->
-      <section class="panel">
+      <!-- ===== Route planen (Plan-Screen) ===== -->
+      <section class="panel" data-screen="plan">
         <h2 class="panel__title">Route planen</h2>
         <label class="field__label" for="fromInput">Von (Start)</label>
         <input id="fromInput" class="input" type="text" placeholder="Startadresse oder Ort …" />
@@ -97,8 +97,15 @@
           … oder direkt auf die Karte klicken. Marker ziehen passt die Route an.
         </p>
 
-        <label class="field__label" for="ghProfile">Sportart / Profil</label>
-        <select id="ghProfile" class="input">
+        <label class="field__label">Sportart</label>
+        <div class="segmented seg-scroll" id="profileSeg">
+          <button type="button" data-val="bike" class="seg--on">Rad</button>
+          <button type="button" data-val="racingbike">Rennrad</button>
+          <button type="button" data-val="gravel">Gravel</button>
+          <button type="button" data-val="mtb">MTB</button>
+          <button type="button" data-val="foot">Fuß</button>
+        </div>
+        <select id="ghProfile" hidden>
           <option value="bike">Fahrrad / Trekking</option>
           <option value="racingbike">Rennrad</option>
           <option value="gravel">Gravel / Bikepacking</option>
@@ -125,8 +132,8 @@
         <input id="gpxFile" type="file" accept=".gpx,application/gpx+xml" hidden />
       </section>
 
-      <!-- ===== Einstellungen (Routing-Anbieter) – einklappbar ===== -->
-      <details class="acc" id="accSettings">
+      <!-- ===== Einstellungen (Plan-Screen) ===== -->
+      <details class="acc" id="accSettings" data-screen="plan">
         <summary class="acc__sum">Einstellungen <span class="chev">›</span></summary>
         <div class="acc__body">
           <label class="field__label" for="routeProvider">Routing-Anbieter</label>
@@ -150,8 +157,8 @@
         </div>
       </details>
 
-      <!-- ===== Oberfläche (M6) – einklappbar, nur bei Surface-Daten ===== -->
-      <details class="acc" id="surfacePanel" style="display:none">
+      <!-- ===== Oberfläche (Plan-Screen, nur bei Surface-Daten) ===== -->
+      <details class="acc" id="surfacePanel" data-screen="plan" style="display:none">
         <summary class="acc__sum">Oberfläche <span class="chev">›</span></summary>
         <div class="acc__body">
           <p class="panel__hint" id="surfaceNote">
@@ -161,9 +168,17 @@
         </div>
       </details>
 
-      <!-- ===== Gespeicherte Routen (M7) – einklappbar ===== -->
-      <details class="acc" id="accSaved">
-        <summary class="acc__sum">Gespeicherte Routen <span class="chev">›</span></summary>
+      <!-- ===== Touren-Umschalter Geplant | Gemacht (Tours-Screen) ===== -->
+      <div class="tours-head" data-screen="tours">
+        <div class="segmented" id="toursSeg">
+          <button type="button" id="segPlanned" class="seg--on">Geplant</button>
+          <button type="button" id="segDone">Gemacht</button>
+        </div>
+      </div>
+
+      <!-- ===== Geplante Touren (Tours-Screen) ===== -->
+      <details class="acc" id="accSaved" data-screen="tours">
+        <summary class="acc__sum">Geplante Touren <span class="chev">›</span></summary>
         <div class="acc__body">
           <div class="field-row">
             <input id="routeName" class="input" type="text" placeholder="Routenname …" />
@@ -178,8 +193,8 @@
         </div>
       </details>
 
-      <!-- ===== Gemachte Touren (aufgezeichnete Fahrten) – einklappbar ===== -->
-      <details class="acc" id="accRides">
+      <!-- ===== Gemachte Touren (Tours-Screen) ===== -->
+      <details class="acc" id="accRides" data-screen="tours">
         <summary class="acc__sum">Gemachte Touren <span class="chev">›</span></summary>
         <div class="acc__body">
           <ul id="ridesList" class="saved"></ul>
@@ -295,17 +310,17 @@
 
     <!-- ===== Untere Tab-Bar (nur mobil) ===== -->
     <nav class="tabbar">
-      <button class="tab" id="tabCreate" aria-label="Strecke erstellen">
+      <button class="tab" id="tabCreate" aria-label="Route planen">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l4-1L19 8l-3-3L5 16l-1 4z"/><path d="M14 6l3 3"/></svg>
-        <span>Erstellen</span>
+        <span>Planen</span>
       </button>
       <button class="tab tab--primary" id="tabRecord" aria-label="Fahrt aufzeichnen">
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="currentColor"/></svg>
         <span>Aufzeichnen</span>
       </button>
-      <button class="tab" id="tabRoutes" aria-label="Gespeicherte Routen">
+      <button class="tab" id="tabRoutes" aria-label="Meine Touren">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v16l-5-3-5 3z"/></svg>
-        <span>Routen</span>
+        <span>Touren</span>
       </button>
     </nav>
 

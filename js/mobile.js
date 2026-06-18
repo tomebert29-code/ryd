@@ -16,6 +16,49 @@ function initMobile() {
   document.getElementById("tabRoutes").addEventListener("click", () => toggleTab("routes"));
   document.getElementById("recToggle").addEventListener("click", toggleRecord);
   initSheetDrag();
+  initToursSeg();
+  initProfileSeg();
+}
+
+/** Segmented-Umschalter „Geplant | Gemacht" im Touren-Screen. */
+function initToursSeg() {
+  const sb = document.querySelector(".sidebar");
+  const planned = document.getElementById("segPlanned");
+  const done = document.getElementById("segDone");
+  if (!sb || !planned || !done) return;
+
+  function show(view) {
+    sb.classList.toggle("tours--planned", view === "planned");
+    sb.classList.toggle("tours--done", view === "done");
+    planned.classList.toggle("seg--on", view === "planned");
+    done.classList.toggle("seg--on", view === "done");
+    const acc = document.getElementById(view === "planned" ? "accSaved" : "accRides");
+    if (acc) acc.open = true; // Liste direkt zeigen (kein Extra-Tap)
+  }
+  sb.classList.add("tours--planned"); // Standard: geplante Touren
+  planned.addEventListener("click", () => show("planned"));
+  done.addEventListener("click", () => show("done"));
+}
+
+/** Sportart-Segmented-Control (Chips) steuert das versteckte Profil-Dropdown. */
+function initProfileSeg() {
+  const seg = document.getElementById("profileSeg");
+  const sel = document.getElementById("ghProfile");
+  if (!seg || !sel) return;
+
+  const buttons = seg.querySelectorAll("button");
+  const mark = (val) => buttons.forEach((b) => b.classList.toggle("seg--on", b.dataset.val === val));
+
+  buttons.forEach((b) => {
+    b.addEventListener("click", () => {
+      sel.value = b.dataset.val;
+      mark(b.dataset.val);
+      sel.dispatchEvent(new Event("change")); // löst ggf. Neuberechnung aus (routing.js)
+    });
+  });
+  // Falls das Profil woanders gesetzt wird (z.B. Route laden), Chips spiegeln.
+  sel.addEventListener("change", () => mark(sel.value));
+  mark(sel.value);
 }
 
 /**
@@ -80,14 +123,11 @@ function setMobileTab(name) {
   sidebar.classList.toggle("sidebar--open", name === "create" || name === "routes");
   recSheet.classList.toggle("record-sheet--open", name === "record");
 
-  // Beim Routen-Tab die gespeicherten Routen aufklappen
-  if (name === "routes") {
-    const acc = document.getElementById("accSaved");
-    if (acc) {
-      acc.open = true;
-      setTimeout(() => acc.scrollIntoView({ block: "start", behavior: "smooth" }), 60);
-    }
-  }
+  // Fokussierter Screen je Tab: "Planen" zeigt Plan-Sektionen, "Touren" die Listen.
+  sidebar.classList.toggle("sb--plan", name === "create");
+  sidebar.classList.toggle("sb--tours", name === "routes");
+
+  if (name === "create" || name === "routes") sidebar.scrollTop = 0;
 }
 
 /** Schließt alle mobilen Sheets (z.B. wenn die Navigation startet). */
