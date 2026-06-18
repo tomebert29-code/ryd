@@ -255,9 +255,29 @@ select.input{cursor:pointer}
 .edit-btn:hover:not(:disabled){border-color:var(--accent)}
 .edit-btn:disabled{opacity:.35;cursor:default}
 
-/* "Neu zentrieren" während der Navigation (erscheint, wenn man die Karte verschiebt) */
-.recenter-btn{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--elevation-height) + 16px);z-index:6;background:var(--accent);color:#fff;border:none;border-radius:999px;padding:9px 16px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45)}
-@media (max-width:760px){ .recenter-btn{bottom:74px} }
+/* "Neu zentrieren" während der Navigation (oben mittig, wenn man die Karte verschiebt) */
+.recenter-btn{position:absolute;left:50%;transform:translateX(-50%);top:14px;z-index:7;background:var(--accent);color:#fff;border:none;border-radius:999px;padding:9px 16px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+
+/* ===== Navigations-Datenleiste (unten, seitlich wischbar) ===== */
+.navbar{position:absolute;left:8px;right:8px;bottom:calc(var(--elevation-height) + 12px);z-index:6;background:rgba(13,13,15,.93);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.navbar__pages{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.navbar__pages::-webkit-scrollbar{display:none}
+.navbar__page{flex:0 0 100%;scroll-snap-align:start;display:flex;justify-content:space-around;align-items:center;gap:8px;padding:12px 14px 6px;min-height:60px}
+.navbar__page--chart{padding:6px 8px 2px}
+.navbar__stat{text-align:center;min-width:0}
+.navbar__stat small{display:block;font-family:"Space Mono",monospace;font-size:10px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.navbar__stat b{display:block;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.navbar__profile{width:100%;height:58px}
+.navbar__profile svg{display:block;width:100%;height:58px}
+.navbar__profile-empty{display:flex;align-items:center;justify-content:center;height:58px;color:var(--muted);font-size:12px}
+.navbar__dots{display:flex;gap:6px;justify-content:center;padding:2px 0 8px}
+.navbar__dot{width:6px;height:6px;border-radius:50%;background:#3a3a40}
+.navbar__dot--on{background:var(--accent)}
+.navbar__stop{position:absolute;top:6px;right:8px;z-index:2;width:26px;height:26px;border-radius:50%;border:none;background:rgba(255,255,255,.1);color:#fff;font-size:13px;cursor:pointer;line-height:1}
+.navbar__warn{text-align:center;font-size:11px;font-weight:700;color:#FFD479;padding:4px 4px 0}
+.navbar__tostart{display:block;width:calc(100% - 24px);margin:0 12px 12px;background:transparent;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px;font-size:12px;font-weight:700;cursor:pointer}
+.is-navigating .nav-fab{display:none}
+@media (max-width:760px){ .navbar{bottom:72px} }
 @media (min-width:761px){ .mobile-only{display:none !important} }
 
 /* ===== Mobile-Layout (≤760px): Karte Vollbild, Sidebar als Bottom-Sheet ===== */

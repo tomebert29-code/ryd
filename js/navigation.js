@@ -20,6 +20,8 @@ let userMarker = null;
 let lastUserPos = null; // zuletzt bekannte GPS-Position (für "Zum Start")
 let navFollow = false;  // folgt die Kamera der Position? (3D-Navi-Ansicht)
 let navZoomed = false;  // wurde der Navi-Zoom schon einmal gesetzt?
+let navStartTime = 0;   // Startzeit der Navigation (für die Zeit-Anzeige)
+let navTimer = null;    // Intervall für die Zeit-Anzeige
 
 const NAV_PITCH = 55;   // Kamera-Neigung (3D-Ansicht)
 const NAV_ZOOM = 16.5;  // Start-Zoom beim Navigieren
@@ -34,6 +36,17 @@ function initNavigation() {
 
   const recenter = document.getElementById("navRecenter");
   if (recenter) recenter.addEventListener("click", recenterNav);
+
+  const stop = document.getElementById("navStop");
+  if (stop) stop.addEventListener("click", stopNavigation);
+
+  // Wisch-Seiten der Datenleiste -> Punkt-Indikator aktualisieren.
+  const pages = document.getElementById("navPages");
+  if (pages) {
+    pages.addEventListener("scroll", () => {
+      if (pages.clientWidth) setNavDot(Math.round(pages.scrollLeft / pages.clientWidth));
+    });
+  }
 
   // Verschiebt der Nutzer die Karte selbst -> Folgen pausieren + "Neu zentrieren" anbieten.
   // (Zoomen bleibt erlaubt, ohne das Folgen zu unterbrechen.)
@@ -82,8 +95,14 @@ function startNavigation() {
   navActive = true;
   navFollow = true;
   navZoomed = false;
+  navStartTime = Date.now();
+  document.body.classList.add("is-navigating");
   document.getElementById("navBtn").classList.add("nav-fab--on");
-  document.getElementById("navHud").style.display = "";
+  document.getElementById("navBar").style.display = "";
+  setNavDot(0);
+  if (navTimer) clearInterval(navTimer);
+  navTimer = setInterval(updateNavTime, 1000);
+  updateNavTime();
   flashStatus("Navigation gestartet – GPS wird gesucht …");
 
   navWatchId = navigator.geolocation.watchPosition(
@@ -110,8 +129,10 @@ function stopNavigation() {
   }
   const btn = document.getElementById("navBtn");
   if (btn) btn.classList.remove("nav-fab--on");
-  const hud = document.getElementById("navHud");
-  if (hud) hud.style.display = "none";
+  const bar = document.getElementById("navBar");
+  if (bar) bar.style.display = "none";
+  document.body.classList.remove("is-navigating");
+  if (navTimer) { clearInterval(navTimer); navTimer = null; }
   // 3D-Ansicht zurück auf flache Nordkarte.
   if (state.map) state.map.easeTo({ pitch: 0, bearing: 0, duration: 500 });
   flashStatus("Navigation beendet.");
@@ -138,7 +159,7 @@ function onPosition(pos) {
     state.map.easeTo(opts);
   }
 
-  updateNavHud(here, c.speed);
+  updateNavBar(here, c.speed);
 }
 
 /** Standort-Marker (Richtungspfeil) zeigen/aktualisieren. */
@@ -187,24 +208,27 @@ function navigateToStart() {
   flashStatus("Anfahrt zum Startpunkt wird berechnet …");
 }
 
-/** HUD aktualisieren: Tempo, Restdistanz, Ankunft, Off-Route. */
-function updateNavHud(here, speedMs) {
-  document.getElementById("navSpeed").textContent =
-    speedMs != null && speedMs >= 0 ? Math.round(speedMs * 3.6) + " km/h" : "– km/h";
+/** Aktualisiert die untere Navigations-Datenleiste (Tempo/Distanz/Profil …). */
+function updateNavBar(here, speedMs) {
+  const set = (id, v) => {
+    const e = document.getElementById(id);
+    if (e) e.textContent = v;
+  };
+  set("nbSpeed", speedMs != null && speedMs >= 0 ? Math.round(speedMs * 3.6) + " km/h" : "– km/h");
 
-  const rest = document.getElementById("navRemain");
-  const eta = document.getElementById("navEta");
   const warn = document.getElementById("navWarn");
-
   const pts = state.trackPoints;
   if (pts.length < 2) {
-    rest.textContent = "—";
-    eta.textContent = "—";
-    warn.style.display = "none";
+    set("nbDist", "— km");
+    set("nbEta", "—");
+    set("nbElev", "—");
+    set("nbGrad", "—");
+    if (warn) warn.style.display = "none";
+    renderNavProfile(-1);
     return;
   }
 
-  // Nächsten Routenpunkt suchen -> Restdistanz entlang der Route.
+  // Nächster Routenpunkt -> Restdistanz + Off-Route-Abstand.
   let bestIdx = 0;
   let bestD = Infinity;
   for (let i = 0; i < pts.length; i++) {
@@ -217,7 +241,73 @@ function updateNavHud(here, speedMs) {
   const cum = cumulativeDistances(pts);
   const remainingM = cum[cum.length - 1] - cum[bestIdx];
 
-  rest.textContent = (remainingM / 1000).toFixed(1).replace(".", ",") + " km";
-  eta.textContent = formatDuration(estimateDuration(remainingM, getAvgSpeed()));
-  warn.style.display = bestD > OFFROUTE_M ? "" : "none";
+  set("nbDist", (remainingM / 1000).toFixed(1).replace(".", ",") + " km");
+  set("nbEta", formatDuration(estimateDuration(remainingM, getAvgSpeed())));
+
+  const hasEle = pts.some((p) => p.ele != null);
+  const ge = elevationGainLoss(pts);
+  set("nbElev", hasEle ? `▲ ${Math.round(ge.gain)} ▼ ${Math.round(ge.loss)}` : "—");
+  const g = maxGradient(pts);
+  set("nbGrad", g > 0 ? g.toFixed(1).replace(".", ",") + " %" : "—");
+
+  if (warn) warn.style.display = bestD > OFFROUTE_M ? "" : "none";
+  renderNavProfile(bestIdx);
+}
+
+/** Tickt die verstrichene Fahrzeit in der Datenleiste (Seite 1). */
+function updateNavTime() {
+  const el = document.getElementById("nbTime");
+  if (!el || !navStartTime) return;
+  const s = Math.floor((Date.now() - navStartTime) / 1000);
+  el.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+}
+
+/** Markiert die aktive Wisch-Seite im Punkt-Indikator. */
+function setNavDot(i) {
+  document.querySelectorAll(".navbar__dot").forEach((d, idx) => {
+    d.classList.toggle("navbar__dot--on", idx === i);
+  });
+}
+
+/** Zeichnet das Höhenprofil + Positions-Markierung (SVG) in die Datenleiste. */
+function renderNavProfile(idx) {
+  const box = document.getElementById("nbProfile");
+  if (!box) return;
+  const pts = state.trackPoints;
+  const hasEle = pts.length >= 2 && pts.some((p) => p.ele != null);
+  if (!hasEle) {
+    box.innerHTML = '<span class="navbar__profile-empty">Keine Höhendaten</span>';
+    return;
+  }
+  const dist = cumulativeDistances(pts);
+  const total = dist[dist.length - 1] || 1;
+  let minE = Infinity;
+  let maxE = -Infinity;
+  for (const p of pts) {
+    if (p.ele != null) {
+      if (p.ele < minE) minE = p.ele;
+      if (p.ele > maxE) maxE = p.ele;
+    }
+  }
+  const dE = (maxE - minE) || 1;
+  const W = 300;
+  const H = 58;
+  const padY = 8;
+  const step = Math.max(1, Math.floor(pts.length / 200));
+  const line = [];
+  for (let i = 0; i < pts.length; i += step) {
+    const x = (dist[i] / total) * W;
+    const e = pts[i].ele != null ? pts[i].ele : minE;
+    const y = H - padY - ((e - minE) / dE) * (H - 2 * padY);
+    line.push(x.toFixed(1) + "," + y.toFixed(1));
+  }
+  const lineStr = line.join(" ");
+  const area = "0," + H + " " + lineStr + " " + W + "," + H;
+  const markX = idx >= 0 ? ((dist[idx] / total) * W).toFixed(1) : -10;
+  box.innerHTML =
+    `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">` +
+    `<polygon points="${area}" fill="rgba(61,90,254,0.22)"/>` +
+    `<polyline points="${lineStr}" fill="none" stroke="#5B73FF" stroke-width="2" vector-effect="non-scaling-stroke"/>` +
+    `<line x1="${markX}" y1="0" x2="${markX}" y2="${H}" stroke="#fff" stroke-width="1.5" vector-effect="non-scaling-stroke"/>` +
+    `</svg>`;
 }

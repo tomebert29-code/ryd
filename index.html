@@ -207,14 +207,31 @@
           <path d="M12 2 L20.5 21 L12 16.5 L3.5 21 Z"/>
         </svg>
       </button>
-      <div id="navHud" class="nav-hud" style="display:none">
-        <div class="nav-hud__row">
-          <div><span class="nav-hud__label">Tempo</span><span id="navSpeed" class="nav-hud__val">– km/h</span></div>
-          <div><span class="nav-hud__label">Rest</span><span id="navRemain" class="nav-hud__val">—</span></div>
-          <div><span class="nav-hud__label">Ankunft in</span><span id="navEta" class="nav-hud__val">—</span></div>
+      <!-- Navigations-Datenleiste unten – seitlich wischbar (3 Seiten) -->
+      <div id="navBar" class="navbar" style="display:none">
+        <button id="navStop" class="navbar__stop" title="Navigation beenden" aria-label="Navigation beenden">✕</button>
+        <div id="navWarn" class="navbar__warn" style="display:none">⚠ Abseits der Route</div>
+        <div class="navbar__pages" id="navPages">
+          <div class="navbar__page">
+            <div class="navbar__stat"><small>Zeit</small><b id="nbTime">0:00</b></div>
+            <div class="navbar__stat"><small>Distanz</small><b id="nbDist">— km</b></div>
+            <div class="navbar__stat"><small>Tempo</small><b id="nbSpeed">– km/h</b></div>
+          </div>
+          <div class="navbar__page">
+            <div class="navbar__stat"><small>Ankunft in</small><b id="nbEta">—</b></div>
+            <div class="navbar__stat"><small>Höhenmeter</small><b id="nbElev">—</b></div>
+            <div class="navbar__stat"><small>max. Steigung</small><b id="nbGrad">—</b></div>
+          </div>
+          <div class="navbar__page navbar__page--chart">
+            <div id="nbProfile" class="navbar__profile"></div>
+          </div>
         </div>
-        <div id="navWarn" class="nav-hud__warn" style="display:none">⚠ Abseits der Route</div>
-        <button id="navToStart" class="nav-hud__btn">→ Zum Start navigieren</button>
+        <div class="navbar__dots">
+          <span class="navbar__dot navbar__dot--on"></span>
+          <span class="navbar__dot"></span>
+          <span class="navbar__dot"></span>
+        </div>
+        <button id="navToStart" class="navbar__tostart">→ Zum Start navigieren</button>
       </div>
       <button id="navRecenter" class="recenter-btn" style="display:none">⌖ Neu zentrieren</button>
 
