@@ -148,18 +148,49 @@ function initAccordion() {
   });
 }
 
-/** Verdrahtet die Aktions-Links in der Streckenübersicht-Card. */
+/** Kurze Bestätigungs-Snackbar (die Statuszeile ist mobil oft verdeckt). */
+let snackTimer = null;
+function showSnackbar(msg) {
+  let el = document.getElementById("snackbar");
+  if (!el) {
+    el = document.createElement("div");
+    el.id = "snackbar";
+    el.className = "snackbar";
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.classList.add("snackbar--show");
+  if (snackTimer) clearTimeout(snackTimer);
+  snackTimer = setTimeout(() => el.classList.remove("snackbar--show"), 2600);
+}
+
+/** Verdrahtet die Aktions-Buttons in der Streckenübersicht-Card. */
 function initCardActions() {
   // GPX-Export liegt schon in initGpxUi (#gpxExport).
+
+  // Ein-Tap-Speichern mit automatischem Namen (Umbenennen geht später unter „Routen").
   document.getElementById("cardSave").addEventListener("click", () => {
-    const acc = document.getElementById("accSaved");
-    if (acc) acc.open = true;
-    const name = document.getElementById("routeName");
-    if (name) {
-      name.scrollIntoView({ block: "nearest" });
-      name.focus();
-    }
+    const name = buildDefaultRouteName();
+    if (saveCurrentRoute(name)) showSnackbar("Gespeichert: " + name);
   });
+
+  // Direkt losfahren (frische ODER geladene Route) – ein Tap.
+  const start = document.getElementById("cardStart");
+  if (start) {
+    start.addEventListener("click", () => {
+      closeMobileSheets();
+      startNavigation();
+    });
+  }
+
+  // Auf die ganze Route zoomen (Sheet schließen, dann frei zeigen).
+  const show = document.getElementById("cardShow");
+  if (show) {
+    show.addEventListener("click", () => {
+      closeMobileSheets();
+      requestAnimationFrame(fitToTrack);
+    });
+  }
 }
 
 /** Startet die App und steckt alle Module zusammen. */

@@ -42,34 +42,86 @@ function nextRouteId(routes) {
 function initStorage() {
   document.getElementById("saveRoute").addEventListener("click", () => {
     const nameInput = document.getElementById("routeName");
-    const name = nameInput.value.trim();
-
-    if (state.trackPoints.length < 2) {
-      flashStatus("Es gibt keine Route zum Speichern.");
-      return;
+    // Leeres Feld -> automatischer Name (nie blockierend).
+    const name = nameInput.value.trim() || buildDefaultRouteName();
+    if (saveCurrentRoute(name)) {
+      nameInput.value = "";
+      flashStatus(`Route „${name}“ gespeichert.`);
     }
-    if (!name) {
-      flashStatus("Bitte zuerst einen Namen eingeben.");
-      return;
-    }
-
-    const routes = loadRoutes();
-    routes.push({
-      id: nextRouteId(routes),
-      name,
-      points: state.trackPoints,
-      surfaceSegments: state.surfaceSegments,
-      profile: document.getElementById("ghProfile").value,
-      savedAt: new Date().toISOString()
-    });
-    persistRoutes(routes);
-
-    nameInput.value = "";
-    renderSavedRoutes();
-    flashStatus(`Route „${name}“ gespeichert.`);
   });
 
   renderSavedRoutes();
+}
+
+/**
+ * Speichert die aktuelle Route unter `name`. Gibt true bei Erfolg zurück.
+ * Wird vom Card-„Ein-Tap-Speichern" und vom Namensfeld genutzt.
+ */
+function saveCurrentRoute(name) {
+  if (state.trackPoints.length < 2) {
+    flashStatus("Es gibt keine Route zum Speichern.", "warn");
+    return false;
+  }
+  const routes = loadRoutes();
+  routes.push({
+    id: nextRouteId(routes),
+    name: name,
+    points: state.trackPoints,
+    surfaceSegments: state.surfaceSegments,
+    profile: document.getElementById("ghProfile").value,
+    savedAt: new Date().toISOString()
+  });
+  persistRoutes(routes);
+  renderSavedRoutes();
+  return true;
+}
+
+/** Schlägt einen Routennamen vor: aus Von/Nach, sonst aus km + Datum. */
+function buildDefaultRouteName() {
+  const fromEl = document.getElementById("fromInput");
+  const toEl = document.getElementById("toInput");
+  const f = fromEl ? fromEl.value.trim() : "";
+  const t = toEl ? toEl.value.trim() : "";
+  if (f && t) return f.split(",")[0] + " → " + t.split(",")[0];
+  const km = (totalDistance(state.trackPoints) / 1000).toFixed(1).replace(".", ",");
+  return `Tour ${km} km · ${new Date().toLocaleDateString("de-DE")}`;
+}
+
+/** Baut ein kleines SVG-Vorschaubild (Polyline) aus den Routenpunkten. */
+function routeThumbnail(points) {
+  const wrap = document.createElement("div");
+  wrap.className = "saved__thumb";
+  if (!points || points.length < 2) return wrap;
+
+  const step = Math.max(1, Math.floor(points.length / 60)); // grob ausdünnen
+  const pts = [];
+  for (let i = 0; i < points.length; i += step) pts.push(points[i]);
+  pts.push(points[points.length - 1]);
+
+  let minLat = Infinity, maxLat = -Infinity, minLon = Infinity, maxLon = -Infinity;
+  for (const p of pts) {
+    if (p.lat < minLat) minLat = p.lat;
+    if (p.lat > maxLat) maxLat = p.lat;
+    if (p.lon < minLon) minLon = p.lon;
+    if (p.lon > maxLon) maxLon = p.lon;
+  }
+  const W = 72, H = 48, pad = 6;
+  const dLat = (maxLat - minLat) || 1e-6;
+  const dLon = (maxLon - minLon) || 1e-6;
+  const s = Math.min((W - 2 * pad) / dLon, (H - 2 * pad) / dLat); // Seitenverhältnis wahren
+  const offX = (W - dLon * s) / 2;
+  const offY = (H - dLat * s) / 2;
+  const coords = pts.map((p) => {
+    const x = offX + (p.lon - minLon) * s;
+    const y = H - (offY + (p.lat - minLat) * s); // y invertieren (Norden oben)
+    return x.toFixed(1) + "," + y.toFixed(1);
+  }).join(" ");
+
+  wrap.innerHTML =
+    `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">` +
+    `<polyline points="${coords}" fill="none" stroke="#3D5AFE" stroke-width="2.4" ` +
+    `stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+  return wrap;
 }
 
 /** Meta-Zeile 'km · Datum · Profil' für einen Listeneintrag. */
@@ -106,25 +158,46 @@ function renderSavedRoutes() {
     const li = document.createElement("li");
     li.className = "saved__item";
 
-    const title = document.createElement("div");
-    title.className = "saved__name";
-    title.textContent = r.name;
+    // Kopf = Vorschau: Thumbnail + Name/Meta. Tap lädt die Route auf die Karte.
+    const head = document.createElement("button");
+    head.className = "saved__head";
+    head.title = "Auf der Karte anzeigen";
+    head.addEventListener("click", () => {
+      loadSavedRoute(r.id);
+      if (typeof closeMobileSheets === "function") closeMobileSheets();
+    });
+    head.appendChild(routeThumbnail(r.points));
+    const txt = document.createElement("div");
+    txt.className = "saved__txt";
+    const nm = document.createElement("div");
+    nm.className = "saved__name";
+    nm.textContent = r.name;
+    const mt = document.createElement("div");
+    mt.className = "saved__meta";
+    mt.textContent = formatSavedMeta(r);
+    txt.append(nm, mt);
+    head.appendChild(txt);
 
-    const meta = document.createElement("div");
-    meta.className = "saved__meta";
-    meta.textContent = formatSavedMeta(r);
-
+    // Aktionen: groß "▶ Losfahren" (mobil) + Überlauf (Umbenennen/Löschen).
     const actions = document.createElement("div");
     actions.className = "saved__actions";
-    actions.appendChild(makeButton("Laden", () => loadSavedRoute(r.id)));
-    // "Starten" nur mobil (braucht GPS): Route laden + Navigation starten.
-    const startB = makeButton("▶ Starten", () => startSavedRoute(r.id));
+    const startB = makeButton("▶ Losfahren", () => startSavedRoute(r.id));
     startB.classList.add("mobile-only");
     actions.appendChild(startB);
-    actions.appendChild(makeButton("Umbenennen", () => startRename(r.id)));
-    actions.appendChild(makeDeleteButton(r.id));
 
-    li.append(title, meta, actions);
+    const more = document.createElement("div");
+    more.className = "saved__more";
+    more.style.display = "none";
+    more.appendChild(makeButton("Umbenennen", () => startRename(r.id)));
+    more.appendChild(makeDeleteButton(r.id));
+
+    const moreBtn = makeButton("⋯", () => {
+      more.style.display = more.style.display === "none" ? "flex" : "none";
+    }, "btn--ghost");
+    moreBtn.title = "Mehr";
+    actions.appendChild(moreBtn);
+
+    li.append(head, actions, more);
     list.appendChild(li);
   });
 }

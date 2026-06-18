@@ -128,7 +128,17 @@ function updateRouteOnMap() {
 function fitToTrack() {
   if (!state.map) return;
   const b = boundsOf(state.trackPoints);
-  if (b) state.map.fitBounds(b, { padding: 60, duration: 600 });
+  if (!b) return;
+
+  // Mobil mit offenem Bottom-Sheet: unten extra Platz lassen, damit die Route
+  // nicht hinter dem Sheet verschwindet (sheet-aware Padding).
+  const mobile = window.matchMedia("(max-width: 760px)").matches;
+  const sheetOpen = mobile && document.querySelector(".sidebar--open");
+  const padding = sheetOpen
+    ? { top: 70, left: 40, right: 40, bottom: Math.round(window.innerHeight * 0.7) + 70 }
+    : 60;
+
+  state.map.fitBounds(b, { padding: padding, duration: 600 });
 }
 
 /** Zeigt/verschiebt den Hover-Marker (Punkt auf der Karte beim Profil-Hover). */
