@@ -207,6 +207,7 @@ function startApp() {
   initElevation();   // Höhenprofil
   initRouting();     // Routing + Wegpunkte
   initStorage();     // Gespeicherte Routen
+  initRides();       // Gemachte Touren + Tour-Zusammenfassung
   initNavigation();  // Live-Navigation (GPS)
   initMobile();      // mobile Tab-Bar + Aufzeichnen
   initAccordion();   // einklappbare Sektionen

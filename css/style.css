@@ -278,6 +278,16 @@ select.input{cursor:pointer}
 .navbar__tostart{display:block;width:calc(100% - 24px);margin:0 12px 12px;background:transparent;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px;font-size:12px;font-weight:700;cursor:pointer}
 .is-navigating .nav-fab{display:none}
 @media (max-width:760px){ .navbar{bottom:72px} }
+
+/* ===== Tour-Zusammenfassung (Overlay beim Beenden) ===== */
+.ride-summary{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px}
+.ride-summary__card{width:100%;max-width:380px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.ride-summary__title{font-size:20px;font-weight:800;margin-bottom:14px;text-align:center}
+.ride-summary__grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.ride-summary__grid .metric{background:var(--input);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.ride-summary__card .field__label{margin-top:0}
+.ride-summary__card .input{margin:6px 0 14px}
+.ride-summary__card .btn-row .btn{flex:1}
 @media (min-width:761px){ .mobile-only{display:none !important} }
 
 /* ===== Mobile-Layout (≤760px): Karte Vollbild, Sidebar als Bottom-Sheet ===== */

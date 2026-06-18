@@ -178,6 +178,14 @@
         </div>
       </details>
 
+      <!-- ===== Gemachte Touren (aufgezeichnete Fahrten) – einklappbar ===== -->
+      <details class="acc" id="accRides">
+        <summary class="acc__sum">Gemachte Touren <span class="chev">›</span></summary>
+        <div class="acc__body">
+          <ul id="ridesList" class="saved"></ul>
+        </div>
+      </details>
+
       <footer class="sidebar__footer">
         <span id="statusBar" class="status">Bereit.</span>
       </footer>
@@ -255,6 +263,26 @@
       </section>
     </main>
 
+    <!-- ===== Tour-Zusammenfassung (beim Beenden der Navigation/Aufzeichnung) ===== -->
+    <div id="rideSummary" class="ride-summary" style="display:none">
+      <div class="ride-summary__card">
+        <h2 class="ride-summary__title">Tour beendet 🎉</h2>
+        <div class="ride-summary__grid">
+          <div class="metric"><span class="metric__label">Strecke</span><span class="metric__value" id="rsDist">—</span></div>
+          <div class="metric"><span class="metric__label">Dauer</span><span class="metric__value" id="rsDur">—</span></div>
+          <div class="metric"><span class="metric__label">Ø Tempo</span><span class="metric__value" id="rsAvg">—</span></div>
+          <div class="metric"><span class="metric__label">max. Tempo</span><span class="metric__value" id="rsMax">—</span></div>
+          <div class="metric"><span class="metric__label">Höhenmeter</span><span class="metric__value" id="rsElev">—</span></div>
+        </div>
+        <label class="field__label" for="rsName">Name der Tour</label>
+        <input id="rsName" class="input" type="text" />
+        <div class="btn-row">
+          <button id="rsDiscard" class="btn btn--ghost">Verwerfen</button>
+          <button id="rsSave" class="btn">Speichern</button>
+        </div>
+      </div>
+    </div>
+
     <!-- ===== Aufzeichnen-Sheet (nur mobil) ===== -->
     <div class="record-sheet" id="recordSheet">
       <div class="record-sheet__stats">
@@ -302,6 +330,7 @@
   <script src="js/routing.js"></script>
   <script src="js/geocode.js"></script>
   <script src="js/storage.js"></script>
+  <script src="js/rides.js"></script>
   <script src="js/map.js"></script>
   <script src="js/navigation.js"></script>
   <script src="js/mobile.js"></script>

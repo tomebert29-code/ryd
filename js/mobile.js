@@ -102,6 +102,7 @@ let recWatch = null;
 let recTrack = [];
 let recStart = 0;
 let recTimer = null;
+let recMaxSpeed = 0; // höchste GPS-Geschwindigkeit (m/s)
 
 function toggleRecord() {
   if (recActive) stopRecord();
@@ -122,6 +123,7 @@ function startRecord() {
   recActive = true;
   recTrack = [];
   recStart = Date.now();
+  recMaxSpeed = 0;
 
   const btn = document.getElementById("recToggle");
   btn.textContent = "Aufzeichnung stoppen";
@@ -142,6 +144,7 @@ function startRecord() {
 function onRecPos(pos) {
   const c = pos.coords;
   recTrack.push({ lat: c.latitude, lon: c.longitude, ele: c.altitude != null ? c.altitude : null });
+  if (c.speed != null && c.speed > recMaxSpeed) recMaxSpeed = c.speed;
 
   showUserMarker({ lat: c.latitude, lon: c.longitude }, c.heading); // aus navigation.js
   state.map.easeTo({
@@ -193,12 +196,10 @@ function stopRecord() {
     if (typeof resetWpHistory === "function") resetWpHistory();
     refreshAll();
     fitToTrack();
-    flashStatus(
-      "Aufzeichnung beendet: " + (totalDistance(recTrack) / 1000).toFixed(1).replace(".", ",") +
-      " km – unter „Routen“ speicherbar.",
-      "ok"
-    );
-    setMobileTab("routes"); // dort kann man die Aufzeichnung benennen & speichern
+    // Zusammenfassung anbieten -> speichern unter „Gemachte Touren".
+    if (typeof showRideSummary === "function") {
+      showRideSummary(recTrack.slice(), recStart, recMaxSpeed);
+    }
   } else {
     flashStatus("Aufzeichnung zu kurz.", "warn");
   }

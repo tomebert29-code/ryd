@@ -22,6 +22,8 @@ let navFollow = false;  // folgt die Kamera der Position? (3D-Navi-Ansicht)
 let navZoomed = false;  // wurde der Navi-Zoom schon einmal gesetzt?
 let navStartTime = 0;   // Startzeit der Navigation (für die Zeit-Anzeige)
 let navTimer = null;    // Intervall für die Zeit-Anzeige
+let navTrack = [];      // tatsächlich gefahrene Spur (für die Zusammenfassung)
+let navMaxSpeed = 0;    // höchste GPS-Geschwindigkeit (m/s)
 
 const NAV_PITCH = 55;   // Kamera-Neigung (3D-Ansicht)
 const NAV_ZOOM = 16.5;  // Start-Zoom beim Navigieren
@@ -96,6 +98,8 @@ function startNavigation() {
   navFollow = true;
   navZoomed = false;
   navStartTime = Date.now();
+  navTrack = [];
+  navMaxSpeed = 0;
   document.body.classList.add("is-navigating");
   document.getElementById("navBtn").classList.add("nav-fab--on");
   document.getElementById("navBar").style.display = "";
@@ -136,6 +140,11 @@ function stopNavigation() {
   // 3D-Ansicht zurück auf flache Nordkarte.
   if (state.map) state.map.easeTo({ pitch: 0, bearing: 0, duration: 500 });
   flashStatus("Navigation beendet.");
+
+  // Zusammenfassung der gefahrenen Tour anbieten (Speichern unter „Gemachte Touren").
+  if (navTrack.length >= 2 && typeof showRideSummary === "function") {
+    showRideSummary(navTrack.slice(), navStartTime, navMaxSpeed);
+  }
 }
 
 /** Reaktion auf jede neue GPS-Position. */
@@ -143,6 +152,10 @@ function onPosition(pos) {
   const c = pos.coords;
   const here = { lat: c.latitude, lon: c.longitude };
   lastUserPos = here;
+
+  // Tatsächlich gefahrene Spur + Höchstgeschwindigkeit für die Zusammenfassung.
+  navTrack.push({ lat: c.latitude, lon: c.longitude, ele: c.altitude != null ? c.altitude : null });
+  if (c.speed != null && c.speed > navMaxSpeed) navMaxSpeed = c.speed;
 
   showUserMarker(here, c.heading);
 
