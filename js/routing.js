@@ -88,6 +88,13 @@ function initRouting() {
   document.getElementById("reverseRoute").addEventListener("click", reverseWaypoints);
   document.getElementById("roundTrip").addEventListener("click", makeRoundTrip);
 
+  // Undo/Redo (Karten-Buttons)
+  const undoB = document.getElementById("undoBtn");
+  const redoB = document.getElementById("redoBtn");
+  if (undoB) undoB.addEventListener("click", undoWaypoints);
+  if (redoB) redoB.addEventListener("click", redoWaypoints);
+  updateUndoRedoButtons();
+
   // Linksklick auf die Karte = Wegpunkt hinzufügen.
   state.map.on("click", (e) => {
     addWaypoint({ lat: e.lngLat.lat, lon: e.lngLat.lng });
@@ -101,6 +108,7 @@ function initRouting() {
 function addWaypoint(pt) {
   state.waypoints.push(pt);
   renderWaypointMarkers();
+  pushWpHistory();
 
   if (state.waypoints.length >= 2) {
     requestRoute();
@@ -147,6 +155,7 @@ function renderWaypointMarkers() {
     marker.on("dragend", () => {
       const ll = marker.getLngLat();
       state.waypoints[i] = { lat: ll.lat, lon: ll.lng };
+      pushWpHistory();
       if (state.waypoints.length >= 2) requestRoute();
     });
 
@@ -221,6 +230,7 @@ function removeWaypoint(i) {
   }
 
   renderWaypointMarkers();
+  pushWpHistory();
   if (wps.length >= 2) {
     requestRoute();
   } else {
@@ -235,6 +245,7 @@ function reverseWaypoints() {
   if (state.waypoints.length < 2) return;
   state.waypoints.reverse();
   renderWaypointMarkers();
+  pushWpHistory();
   requestRoute();
   flashStatus("Richtung umgekehrt.");
 }
@@ -249,6 +260,7 @@ function makeRoundTrip() {
   const back = state.waypoints.slice(0, -1).reverse();
   state.waypoints = state.waypoints.concat(back);
   renderWaypointMarkers();
+  pushWpHistory();
   requestRoute();
   flashStatus("Rundkurs erstellt (hin & zurück).");
 }
@@ -266,7 +278,66 @@ function clearWaypoints() {
   renderWaypointMarkers();
   resetRouteData();
   refreshAll();
+  pushWpHistory();
   flashStatus("Route und Wegpunkte gelöscht.");
+}
+
+/* ===== Undo/Redo für Wegpunkte ===== */
+let wpHistory = [[]]; // Verlauf von Wegpunkt-Zuständen (Snapshots)
+let wpIndex = 0;       // Zeiger auf den aktuellen Zustand
+
+function snapshotWaypoints() {
+  return state.waypoints.map((w) => ({ lat: w.lat, lon: w.lon }));
+}
+
+/** Aktuellen Wegpunkt-Zustand in den Verlauf schreiben (nach jeder Änderung). */
+function pushWpHistory() {
+  wpHistory = wpHistory.slice(0, wpIndex + 1); // einen evtl. Redo-Zweig verwerfen
+  wpHistory.push(snapshotWaypoints());
+  wpIndex = wpHistory.length - 1;
+  updateUndoRedoButtons();
+}
+
+/** Setzt den Verlauf neu auf (z.B. nach Laden/Aufzeichnen) – Undo/Redo aus. */
+function resetWpHistory() {
+  wpHistory = [snapshotWaypoints()];
+  wpIndex = 0;
+  updateUndoRedoButtons();
+}
+
+/** Stellt den Zustand am aktuellen Verlaufs-Zeiger wieder her (Undo/Redo). */
+function applyWpState() {
+  state.waypoints = wpHistory[wpIndex].map((w) => ({ lat: w.lat, lon: w.lon }));
+  renderWaypointMarkers();
+  if (state.waypoints.length >= 2) {
+    requestRoute();
+  } else {
+    resetRouteData();
+    refreshAll();
+  }
+  updateUndoRedoButtons();
+}
+
+function undoWaypoints() {
+  if (wpIndex <= 0) return;
+  wpIndex--;
+  applyWpState();
+  flashStatus("Rückgängig.");
+}
+
+function redoWaypoints() {
+  if (wpIndex >= wpHistory.length - 1) return;
+  wpIndex++;
+  applyWpState();
+  flashStatus("Wiederhergestellt.");
+}
+
+/** Aktiviert/deaktiviert die Zurück-/Wiederherstellen-Buttons. */
+function updateUndoRedoButtons() {
+  const u = document.getElementById("undoBtn");
+  const r = document.getElementById("redoBtn");
+  if (u) u.disabled = wpIndex <= 0;
+  if (r) r.disabled = wpIndex >= wpHistory.length - 1;
 }
 
 /**

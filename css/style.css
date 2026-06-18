@@ -246,6 +246,17 @@ select.input{cursor:pointer}
 .tabbar{display:none}
 .record-sheet{display:none}
 .nav-hud__btn{margin-top:8px;width:100%;background:var(--accent);color:#fff;border:none;border-radius:8px;padding:8px;font-weight:700;font-size:12px;cursor:pointer}
+
+/* Zurück/Wiederherstellen-Buttons (auf der Karte, oben links unter dem Stil-Wähler) */
+.edit-controls{position:absolute;top:54px;left:10px;z-index:5;display:flex;gap:6px}
+.edit-btn{width:38px;height:38px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.edit-btn svg{width:20px;height:20px}
+.edit-btn:hover:not(:disabled){border-color:var(--accent)}
+.edit-btn:disabled{opacity:.35;cursor:default}
+
+/* "Neu zentrieren" während der Navigation (erscheint, wenn man die Karte verschiebt) */
+.recenter-btn{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(var(--elevation-height) + 16px);z-index:6;background:var(--accent);color:#fff;border:none;border-radius:999px;padding:9px 16px;font-weight:700;font-size:13px;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+@media (max-width:760px){ .recenter-btn{bottom:74px} }
 @media (min-width:761px){ .mobile-only{display:none !important} }
 
 /* ===== Mobile-Layout (≤760px): Karte Vollbild, Sidebar als Bottom-Sheet ===== */

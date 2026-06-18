@@ -169,6 +169,7 @@ async function routeByAddress() {
       { lat: b.lat, lon: b.lon }
     ];
     renderWaypointMarkers();
+    if (typeof pushWpHistory === "function") pushWpHistory();
     requestRoute(); // zeichnet + zoomt über applyRoutePath()
   } catch (err) {
     flashStatus("Adress-Routing fehlgeschlagen: " + err.message, "warn");

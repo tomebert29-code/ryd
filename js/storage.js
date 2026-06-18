@@ -243,6 +243,7 @@ function loadSavedRoute(id) {
   state.activeSurfaceFilter = null;
   state.waypoints = [];
   renderWaypointMarkers();
+  if (typeof resetWpHistory === "function") resetWpHistory();
 
   // Profil mit wiederherstellen (für Anzeige + evtl. Folge-Routing).
   if (route.profile) {

@@ -114,6 +114,7 @@ function initGpxUi() {
       state.activeSurfaceFilter = null;
       state.waypoints = [];
       renderWaypointMarkers();
+      if (typeof resetWpHistory === "function") resetWpHistory();
 
       refreshAll();
       fitToTrack();

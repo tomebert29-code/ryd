@@ -145,6 +145,7 @@ function stopRecord() {
     state.activeSurfaceFilter = null;
     state.waypoints = [];
     renderWaypointMarkers();
+    if (typeof resetWpHistory === "function") resetWpHistory();
     refreshAll();
     fitToTrack();
     flashStatus(

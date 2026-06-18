@@ -18,6 +18,11 @@ let navActive = false;
 let navWatchId = null;
 let userMarker = null;
 let lastUserPos = null; // zuletzt bekannte GPS-Position (für "Zum Start")
+let navFollow = false;  // folgt die Kamera der Position? (3D-Navi-Ansicht)
+let navZoomed = false;  // wurde der Navi-Zoom schon einmal gesetzt?
+
+const NAV_PITCH = 55;   // Kamera-Neigung (3D-Ansicht)
+const NAV_ZOOM = 16.5;  // Start-Zoom beim Navigieren
 
 /** Verdrahtet den Navigations-Button (einmalig beim Start). */
 function initNavigation() {
@@ -26,6 +31,37 @@ function initNavigation() {
 
   const toStart = document.getElementById("navToStart");
   if (toStart) toStart.addEventListener("click", navigateToStart);
+
+  const recenter = document.getElementById("navRecenter");
+  if (recenter) recenter.addEventListener("click", recenterNav);
+
+  // Verschiebt der Nutzer die Karte selbst -> Folgen pausieren + "Neu zentrieren" anbieten.
+  // (Zoomen bleibt erlaubt, ohne das Folgen zu unterbrechen.)
+  state.map.on("dragstart", (e) => {
+    if (navActive && navFollow && e && e.originalEvent) {
+      navFollow = false;
+      showRecenter(true);
+    }
+  });
+}
+
+/** Folgen + 3D-Ansicht auf die aktuelle Position zurücksetzen. */
+function recenterNav() {
+  navFollow = true;
+  showRecenter(false);
+  if (lastUserPos) {
+    state.map.easeTo({
+      center: [lastUserPos.lon, lastUserPos.lat],
+      pitch: NAV_PITCH,
+      zoom: Math.max(state.map.getZoom(), NAV_ZOOM),
+      duration: 500
+    });
+  }
+}
+
+function showRecenter(show) {
+  const el = document.getElementById("navRecenter");
+  if (el) el.style.display = show ? "" : "none";
 }
 
 function toggleNavigation() {
@@ -44,6 +80,8 @@ function startNavigation() {
   }
 
   navActive = true;
+  navFollow = true;
+  navZoomed = false;
   document.getElementById("navBtn").classList.add("nav-fab--on");
   document.getElementById("navHud").style.display = "";
   flashStatus("Navigation gestartet – GPS wird gesucht …");
@@ -60,6 +98,8 @@ function startNavigation() {
 
 function stopNavigation() {
   navActive = false;
+  navFollow = false;
+  showRecenter(false);
   if (navWatchId != null) {
     navigator.geolocation.clearWatch(navWatchId);
     navWatchId = null;
@@ -72,6 +112,8 @@ function stopNavigation() {
   if (btn) btn.classList.remove("nav-fab--on");
   const hud = document.getElementById("navHud");
   if (hud) hud.style.display = "none";
+  // 3D-Ansicht zurück auf flache Nordkarte.
+  if (state.map) state.map.easeTo({ pitch: 0, bearing: 0, duration: 500 });
   flashStatus("Navigation beendet.");
 }
 
@@ -82,12 +124,19 @@ function onPosition(pos) {
   lastUserPos = here;
 
   showUserMarker(here, c.heading);
-  // Karte folgt der Position (Nordausrichtung; der Marker zeigt die Richtung).
-  state.map.easeTo({
-    center: [here.lon, here.lat],
-    zoom: Math.max(state.map.getZoom(), 14),
-    duration: 600
-  });
+
+  // 3D-Navi-Ansicht: Kamera kippt (pitch) + dreht in Fahrtrichtung (bearing) und
+  // folgt der Position. Der Zoom bleibt nach dem Start dem Nutzer überlassen –
+  // heran-/herauszoomen ist also jederzeit möglich.
+  if (navFollow) {
+    const opts = { center: [here.lon, here.lat], pitch: NAV_PITCH, duration: 600 };
+    if (c.heading != null && !Number.isNaN(c.heading)) opts.bearing = c.heading;
+    if (!navZoomed) {
+      opts.zoom = Math.max(state.map.getZoom(), NAV_ZOOM);
+      navZoomed = true;
+    }
+    state.map.easeTo(opts);
+  }
 
   updateNavHud(here, c.speed);
 }

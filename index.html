@@ -188,6 +188,16 @@
         </select>
       </div>
 
+      <!-- Zurück / Wiederherstellen (Wegpunkt-Verlauf) -->
+      <div class="edit-controls">
+        <button id="undoBtn" class="edit-btn" title="Wegpunkt zurück" aria-label="Rückgängig" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 14 4 9 9 4"/><path d="M4 9h11a5 5 0 0 1 0 10h-1"/></svg>
+        </button>
+        <button id="redoBtn" class="edit-btn" title="Wiederherstellen" aria-label="Wiederherstellen" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 14 20 9 15 4"/><path d="M20 9H9a5 5 0 0 0 0 10h1"/></svg>
+        </button>
+      </div>
+
       <div id="map" class="map"></div>
 
       <!-- Live-Navigation: Standort-Button + HUD über der Karte -->
@@ -205,6 +215,7 @@
         <div id="navWarn" class="nav-hud__warn" style="display:none">⚠ Abseits der Route</div>
         <button id="navToStart" class="nav-hud__btn">→ Zum Start navigieren</button>
       </div>
+      <button id="navRecenter" class="recenter-btn" style="display:none">⌖ Neu zentrieren</button>
 
       <!-- Höhenprofil-Panel unten (M3). -->
       <section class="elevation" id="elevation">
