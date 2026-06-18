@@ -1,0 +1,68 @@
+# Projekt: RYD – Rad-Navigations-Web-App (Komoot-Klon, kostenlos)
+
+Du baust eine Web-App namens "RYD" zur Radroutenplanung (Fokus: Rennrad & Bikepacking).
+Arbeite eigenständig, lege alle Dateien selbst an. Erkläre nach jedem Meilenstein kurz,
+was du gemacht hast und wie ich es teste. Frage nur nach, wenn etwas wirklich blockiert.
+
+## Rahmenbedingungen (FIX)
+- Plattform: Web-App zuerst (später Mobile-Portierung geplant → nutze MapLibre, kein Leaflet).
+- Stack: reines HTML + CSS + JavaScript (Vanilla, KEIN Framework, KEIN Build-Tool am Anfang).
+- Start ohne Node.js: eine `index.html`, die per Doppelklick im Browser läuft. Libraries via CDN.
+- Karte: MapLibre GL JS (v4.7.1) + OpenFreeMap Style "liberty"
+  (https://tiles.openfreemap.org/styles/liberty).
+- Routing später: GraphHopper API (Free-Tier), liefert Surface-Daten via path details.
+- Höhenprofil: Chart.js (via CDN).
+- GPX: eigenes XML-Parsing, keine externe Lib.
+- Datenspeicher: Browser localStorage (kein Login, kein Server, kein Backend).
+- Code sauber kommentiert (deutsch), gut strukturiert, damit ich als JS-Neuling verstehe.
+  Ich kann gut programmieren (C#, hardwarenah), aber Web/JS ist neu für mich.
+
+## Architektur-Vorgaben
+- Trenne Code in Module/Dateien, sobald es größer wird (z.B. js/map.js, js/gpx.js,
+  js/elevation.js, js/routing.js, js/surface.js, js/storage.js), eingebunden in index.html.
+- UI: schlichtes, modernes Layout. Sidebar links (Steuerung/Statistik), Karte rechts/groß,
+  Höhenprofil als Panel unten. Responsive genug für Desktop.
+- Halte einen sauberen App-State (z.B. ein zentrales `state`-Objekt: aktuelle Route,
+  Trackpunkte, Surface-Segmente).
+
+## Meilensteine – in dieser Reihenfolge umsetzen, nach jedem kurz Bescheid geben
+
+### M1 – Grundgerüst + Karte
+- index.html mit Vollbild-MapLibre-Karte, Style "liberty", NavigationControl oben rechts.
+- Start-Center frei (z.B. Hamburg [9.993, 53.551], zoom 11).
+- Grundlayout (Sidebar + Kartenbereich) anlegen, auch wenn Sidebar noch leer ist.
+
+### M2 – GPX Upload + Track zeichnen (offline)
+- Datei-Upload-Button (.gpx). GPX selbst parsen (Trackpunkte: lat, lon, ele).
+- Track als farbige Linie auf der Karte zeichnen, Karte auf Track-Bounds zoomen.
+- Anzeige: Streckenlänge (km), Anzahl Punkte.
+
+### M3 – Höhenprofil (offline)
+- Aus GPX-Höhendaten ein Höhenprofil mit Chart.js zeichnen (x = Distanz, y = Höhe).
+- Höhenmeter aufwärts/abwärts berechnen und anzeigen.
+- Hover über Profil → Punkt auf der Karte markieren (nice to have).
+
+### M4 – GPX Export (offline)
+- Aktuelle Route/Track als valides GPX-XML exportieren und als Datei herunterladen.
+
+### M5 – Route per Klick planen (GraphHopper API)
+- Klick auf Karte setzt Wegpunkte (Start/Zwischen/Ziel), Marker anzeigen.
+- GraphHopper Routing-Request (profile=bike), Route auf Karte zeichnen.
+- API-Key über ein Eingabefeld/localStorage konfigurierbar machen (nicht hardcoden).
+- Geroutete Strecke ins Höhenprofil + GPX-Export integrieren.
+
+### M6 – Surface-Analyse + Einfärbung + Filter + Statistik (Kernfeature!)
+- GraphHopper path details "surface" (und falls sinnvoll "road_class") auswerten:
+  Segmente [startIdx, endIdx, value] auf die Routenpunkte mappen.
+- Route segmentweise nach Surface einfärben (Legende: z.B. Asphalt=blau,
+  Schotter/gravel=orange, Kopfstein/cobblestone=rot, unbekannt=grau).
+- Filter-Buttons je Surface-Typ: Klick highlightet/isoliert diese Segmente.
+- Statistik-Panel: prozentuale + km-Verteilung der Oberflächen (Balkenanzeige).
+
+### M7 – Routen lokal speichern (localStorage)
+- Aktuelle Route benennen + in localStorage speichern.
+- Liste gespeicherter Routen in Sidebar: laden, umbenennen, löschen.
+
+## Jetzt starten mit M1.
+Lege die Projektstruktur an und implementiere M1 vollständig.
+Sag mir danach, wie ich es im Browser teste.

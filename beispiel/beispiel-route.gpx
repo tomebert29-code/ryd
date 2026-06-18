@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="RYD-Beispiel" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>RYD Beispielrunde Hamburg</name></metadata>
+  <trk>
+    <name>RYD Beispielrunde Hamburg</name>
+    <trkseg>
+      <trkpt lat="53.551000" lon="10.023000"><ele>28.0</ele></trkpt>
+      <trkpt lat="53.554107" lon="10.023712"><ele>38.7</ele></trkpt>
+      <trkpt lat="53.557065" lon="10.023330"><ele>46.0</ele></trkpt>
+      <trkpt lat="53.559745" lon="10.021673"><ele>48.4</ele></trkpt>
+      <trkpt lat="53.562054" lon="10.018777"><ele>46.7</ele></trkpt>
+      <trkpt lat="53.563940" lon="10.014884"><ele>43.3</ele></trkpt>
+      <trkpt lat="53.565393" lon="10.010368"><ele>40.7</ele></trkpt>
+      <trkpt lat="53.566439" lon="10.005615"><ele>39.9</ele></trkpt>
+      <trkpt lat="53.567120" lon="10.000904"><ele>39.7</ele></trkpt>
+      <trkpt lat="53.567481" lon="9.996346"><ele>37.7</ele></trkpt>
+      <trkpt lat="53.567551" lon="9.991888"><ele>32.3</ele></trkpt>
+      <trkpt lat="53.567338" lon="9.987394"><ele>23.4</ele></trkpt>
+      <trkpt lat="53.566822" lon="9.982757"><ele>13.3</ele></trkpt>
+      <trkpt lat="53.565965" lon="9.978000"><ele>5.5</ele></trkpt>
+      <trkpt lat="53.564720" lon="9.973321"><ele>2.6</ele></trkpt>
+      <trkpt lat="53.563051" lon="9.969066"><ele>5.4</ele></trkpt>
+      <trkpt lat="53.560950" lon="9.965631"><ele>11.8</ele></trkpt>
+      <trkpt lat="53.558446" lon="9.963336"><ele>19.0</ele></trkpt>
+      <trkpt lat="53.555613" lon="9.962326"><ele>24.3</ele></trkpt>
+      <trkpt lat="53.552563" lon="9.962525"><ele>27.1</ele></trkpt>
+      <trkpt lat="53.549437" lon="9.963670"><ele>28.9</ele></trkpt>
+      <trkpt lat="53.546387" lon="9.965417"><ele>31.7</ele></trkpt>
+      <trkpt lat="53.543554" lon="9.967465"><ele>37.0</ele></trkpt>
+      <trkpt lat="53.541050" lon="9.969658"><ele>44.2</ele></trkpt>
+      <trkpt lat="53.538949" lon="9.972023"><ele>50.6</ele></trkpt>
+      <trkpt lat="53.537280" lon="9.974732"><ele>53.4</ele></trkpt>
+      <trkpt lat="53.536035" lon="9.978000"><ele>50.5</ele></trkpt>
+      <trkpt lat="53.535178" lon="9.981966"><ele>42.7</ele></trkpt>
+      <trkpt lat="53.534662" lon="9.986604"><ele>32.6</ele></trkpt>
+      <trkpt lat="53.534449" lon="9.991696"><ele>23.7</ele></trkpt>
+      <trkpt lat="53.534519" lon="9.996887"><ele>18.3</ele></trkpt>
+      <trkpt lat="53.534880" lon="10.001789"><ele>16.3</ele></trkpt>
+      <trkpt lat="53.535561" lon="10.006107"><ele>16.1</ele></trkpt>
+      <trkpt lat="53.536607" lon="10.009716"><ele>15.3</ele></trkpt>
+      <trkpt lat="53.538060" lon="10.012679"><ele>12.7</ele></trkpt>
+      <trkpt lat="53.539946" lon="10.015189"><ele>9.3</ele></trkpt>
+      <trkpt lat="53.542255" lon="10.017454"><ele>7.6</ele></trkpt>
+      <trkpt lat="53.544935" lon="10.019583"><ele>10.0</ele></trkpt>
+      <trkpt lat="53.547893" lon="10.021511"><ele>17.3</ele></trkpt>
+      <trkpt lat="53.551000" lon="10.023000"><ele>28.0</ele></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

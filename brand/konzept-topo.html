@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RYD – Stil 3 · Topo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#F4F1E9; --surf:#FFFFFF; --surf2:#ECE7DA; --line:#DBD4C4;
+    --text:#1C2A22; --muted:#6B7A6E;
+    --pine:#2F6B4F; --pine-d:#234F3B; --sand:#C9B587; --terra:#C2683E;
+    --cream:#F4F1E9;
+    --asphalt:#3B82F6; --gravel:#F59E0B; --cobble:#EF4444; --unknown:#94A3B8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Hanken Grotesk",system-ui,sans-serif;color:var(--text);line-height:1.55;padding:20px 20px 80px;
+    background:
+      repeating-radial-gradient(circle at 88% 8%, transparent 0 26px, rgba(47,107,79,.05) 26px 27px),
+      var(--bg)}
+  .wrap{max-width:1040px;margin:0 auto}
+  h1,h2,h3{font-weight:700;letter-spacing:-.01em}
+  .nav{display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;margin-bottom:30px}
+  .nav a{color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;background:var(--surf)}
+  .nav a.active{color:#fff;background:var(--pine);border-color:transparent;font-weight:600}
+  .eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:var(--pine)}
+  .muted{color:var(--muted)}
+  section{margin-top:52px}
+  .sec-title{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:24px}
+  .card{background:var(--surf);border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 18px rgba(28,42,34,.05)}
+  .hero{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+  .lockup{display:flex;align-items:center;gap:16px}
+  .word{font-weight:800;font-size:64px;line-height:1}
+  .word .y{color:var(--pine)}
+  .tagline{font-size:18px;color:var(--muted);margin-top:6px}
+  .pill{display:inline-block;font-size:12px;font-weight:600;color:#fff;background:var(--pine);border-radius:999px;padding:4px 12px;margin-top:14px}
+  .icons{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-end}
+  .iconwrap{text-align:center}
+  .iconwrap small{display:block;color:var(--muted);margin-top:10px;font-size:12px}
+  .tile{width:128px;height:128px;border-radius:30px;box-shadow:0 10px 26px rgba(28,42,34,.18)}
+  .tile.sm{width:60px;height:60px;border-radius:15px}
+  .homerow{display:flex;gap:16px;align-items:center;background:var(--surf);border:1px solid var(--line);border-radius:18px;padding:16px}
+  .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+  .sw{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surf)}
+  .sw .chip{height:74px}
+  .sw .meta{padding:10px 12px;font-size:12px}
+  .sw .meta b{font-weight:700;font-size:13px}
+  .sw .meta span{color:var(--muted)}
+  .typo .row{padding:14px 0;border-bottom:1px solid var(--line)}
+  .typo .row:last-child{border-bottom:0}
+  .t-display{font-weight:800;font-size:40px;letter-spacing:-.02em}
+  .t-h{font-weight:600;font-size:22px}
+  .t-body{font-size:15px}
+  .t-cap{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .mock{display:flex;gap:34px;flex-wrap:wrap;align-items:center}
+  .phone{width:300px;height:620px;border-radius:46px;background:#fff;border:10px solid #20281f;box-shadow:0 30px 70px rgba(28,42,34,.35);position:relative;overflow:hidden;flex:none}
+  .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:26px;background:#20281f;border-radius:0 0 16px 16px;z-index:6}
+  .screen{position:absolute;inset:0;border-radius:36px;overflow:hidden;background:#E9E3D5}
+  .map{position:absolute;inset:0;background:
+    repeating-radial-gradient(circle at 40% 35%, transparent 0 18px, rgba(47,107,79,.10) 18px 19px),
+    linear-gradient(#E9E3D5,#E2DBCA)}
+  .blk{position:absolute;background:rgba(47,107,79,.10);border-radius:6px}
+  .topbar{position:absolute;top:38px;left:14px;right:14px;height:44px;background:rgba(255,255,255,.92);border:1px solid var(--line);border-radius:14px;display:flex;align-items:center;gap:10px;padding:0 12px;color:var(--muted);font-size:13px;z-index:5;box-shadow:0 4px 12px rgba(28,42,34,.1)}
+  .dot{width:9px;height:9px;border-radius:50%;flex:none}
+  .fab{position:absolute;right:16px;bottom:230px;width:54px;height:54px;border-radius:18px;background:var(--pine);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(47,107,79,.4);z-index:5}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:14px 18px 22px;z-index:5;box-shadow:0 -8px 24px rgba(28,42,34,.12)}
+  .handle{width:40px;height:5px;border-radius:3px;background:#cfc7b5;margin:0 auto 14px}
+  .sheet .dist{font-weight:800;font-size:34px}
+  .badge{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:3px 10px;border-radius:999px;background:rgba(194,104,62,.18);color:#a8522c}
+  .stats{display:flex;gap:18px;margin-top:12px}
+  .stats div small{display:block;color:var(--muted);font-size:11px}
+  .stats div b{font-weight:700;font-size:15px}
+  .sbar{display:flex;height:8px;border-radius:5px;overflow:hidden;margin-top:14px;background:#ece7da}
+  .cta{margin-top:14px;height:46px;border-radius:14px;background:var(--pine);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .principles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+  .principles .p{padding:18px}
+  .principles .p b{display:block;margin-bottom:6px;font-size:15px;font-weight:700}
+  .principles .p span{color:var(--muted);font-size:13.5px}
+  footer{margin-top:64px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav">
+    <a href="index.html">Übersicht</a>
+    <a href="konzept.html">① Volt</a>
+    <a href="konzept-sunset.html">② Sunset</a>
+    <a href="konzept-topo.html" class="active">③ Topo</a>
+    <a href="konzept-mono.html">④ Mono</a>
+  </nav>
+
+  <p class="eyebrow">RYD · Stil 3 — Topo</p>
+  <section style="margin-top:16px">
+    <div class="hero">
+      <div class="lockup">
+        <svg width="92" height="92" viewBox="0 0 100 100" aria-label="RYD">
+          <defs><linearGradient id="pine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F6B4F"/><stop offset="1" stop-color="#234F3B"/></linearGradient></defs>
+          <rect width="100" height="100" rx="24" fill="url(#pine)"/>
+          <g stroke="#F4F1E9" fill="none" stroke-width="2.4" opacity="0.45"><circle cx="50" cy="47" r="28"/><circle cx="50" cy="47" r="20"/></g>
+          <path d="M50 28 a12 12 0 0 1 12 12 c0 9 -12 22 -12 22 c0 0 -12 -13 -12 -22 a12 12 0 0 1 12 -12 z" fill="#F4F1E9"/>
+          <circle cx="50" cy="40" r="5" fill="#2F6B4F"/>
+        </svg>
+        <div>
+          <div class="word">R<span class="y">Y</span>D</div>
+          <div class="tagline">Karten lesen. Wege finden.</div>
+          <span class="pill">hell · outdoor · vertrauenswürdig</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-title">Logo · zwei Richtungen</div>
+    <div class="icons">
+      <div class="iconwrap">
+        <svg class="tile" viewBox="0 0 100 100" aria-label="Icon A">
+          <rect width="100" height="100" rx="24" fill="url(#pine)"/>
+          <g stroke="#F4F1E9" fill="none" stroke-width="2.4" opacity="0.45"><circle cx="50" cy="47" r="28"/><circle cx="50" cy="47" r="20"/></g>
+          <path d="M50 28 a12 12 0 0 1 12 12 c0 9 -12 22 -12 22 c0 0 -12 -13 -12 -22 a12 12 0 0 1 12 -12 z" fill="#F4F1E9"/>
+          <circle cx="50" cy="40" r="5" fill="#2F6B4F"/>
+        </svg>
+        <small>A · Höhenlinien + Pin<br>(Topo-Karte)</small>
+      </div>
+      <div class="iconwrap">
+        <svg class="tile" viewBox="0 0 100 100" aria-label="Icon B">
+          <rect width="100" height="100" rx="24" fill="#F4F1E9" stroke="#DBD4C4"/>
+          <g stroke="#2F6B4F" fill="none" stroke-width="2" opacity="0.30"><circle cx="50" cy="50" r="30"/><circle cx="50" cy="50" r="22"/></g>
+          <g fill="none" stroke="#2F6B4F" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path d="M33 33 L50 53"/><path d="M67 33 L50 53"/><path d="M50 53 L50 70"/></g>
+        </svg>
+        <small>B · „Y" über Höhenlinien<br>(hell)</small>
+      </div>
+      <div class="homerow">
+        <svg class="tile sm" viewBox="0 0 100 100">
+          <rect width="100" height="100" rx="24" fill="url(#pine)"/>
+          <g stroke="#F4F1E9" fill="none" stroke-width="2.4" opacity="0.45"><circle cx="50" cy="47" r="26"/></g>
+          <path d="M50 30 a11 11 0 0 1 11 11 c0 8 -11 20 -11 20 c0 0 -11 -12 -11 -20 a11 11 0 0 1 11 -11 z" fill="#F4F1E9"/>
+        </svg>
+        <div><div style="font-weight:700">RYD</div><small class="muted">Icon am Homescreen</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-title">Farbpalette · hell</div>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background:#2F6B4F"></div><div class="meta"><b>Pine</b><br><span>#2F6B4F · Akzent</span></div></div>
+      <div class="sw"><div class="chip" style="background:#F4F1E9"></div><div class="meta"><b>Paper</b><br><span>#F4F1E9 · Hintergrund</span></div></div>
+      <div class="sw"><div class="chip" style="background:#C2683E"></div><div class="meta"><b>Terra</b><br><span>#C2683E · Sekundär</span></div></div>
+      <div class="sw"><div class="chip" style="background:#1C2A22"></div><div class="meta"><b>Ink-Text</b><br><span>#1C2A22 / #6B7A6E</span></div></div>
+    </div>
+    <p class="muted" style="margin-top:12px;font-size:13.5px">Heller „Papier-Karten"-Look mit Höhenlinien-Textur. Untergrundfarben bleiben semantisch.</p>
+  </section>
+
+  <section>
+    <div class="sec-title">Typografie · Hanken Grotesk</div>
+    <div class="card typo" style="padding:8px 22px">
+      <div class="row"><span class="t-cap">Display · 800</span><div class="t-display">42,8&nbsp;km · 2:15&nbsp;h</div></div>
+      <div class="row"><span class="t-cap">Headline · 600</span><div class="t-h">Höhenmeter-Runde im Harz</div></div>
+      <div class="row"><span class="t-cap">Body · 400</span><div class="t-body">Eine warme, humanistische Grotesk — klar lesbar, ruhig, „outdoor-redaktionell". Eine Schriftfamilie reicht.</div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-title">App-Design · Mobile (heller Karten-Look)</div>
+    <div class="mock">
+      <div class="phone"><div class="notch"></div><div class="screen">
+        <div class="map">
+          <div class="blk" style="top:130px;left:30px;width:60px;height:40px"></div>
+          <div class="blk" style="top:250px;left:150px;width:80px;height:54px"></div>
+        </div>
+        <div class="topbar"><span class="dot" style="background:#22c55e"></span> Hamburg <span style="opacity:.5">→</span> <span class="dot" style="background:#ef4444"></span> Lübeck</div>
+        <svg width="100%" height="100%" style="position:absolute;inset:0;z-index:1">
+          <path d="M60 150 C 120 200, 90 300, 170 330 S 250 430, 210 470" fill="none" stroke="#2F6B4F" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="60" cy="150" r="7" fill="#22c55e" stroke="#fff" stroke-width="2"/><circle cx="210" cy="470" r="7" fill="#ef4444" stroke="#fff" stroke-width="2"/>
+        </svg>
+        <div class="fab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+        <div class="sheet">
+          <div class="handle"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between"><span class="dist">42,8&nbsp;km</span><span class="badge">mittel</span></div>
+          <div class="stats"><div><small>Fahrzeit</small><b>2:15&nbsp;h</b></div><div><small>Höhenmeter</small><b>▲ 340&nbsp;m</b></div><div><small>Ø Tempo</small><b>19&nbsp;km/h</b></div></div>
+          <div class="sbar"><span style="width:64%;background:#3B82F6"></span><span style="width:24%;background:#F59E0B"></span><span style="width:12%;background:#94A3B8"></span></div>
+          <div class="cta">Tour speichern</div>
+        </div>
+      </div></div>
+      <div style="flex:1;min-width:240px"><div class="principles">
+        <div class="card p"><b>Heller Karten-Look</b><span>Papier-Optik mit Höhenlinien — fühlt sich wie eine echte Wanderkarte an.</span></div>
+        <div class="card p"><b>Vertrauen</b><span>Ruhig, natürlich, premium-outdoor statt „App-bunt".</span></div>
+        <div class="card p"><b>Pine-Akzent</b><span>Eine kräftige Naturfarbe für Aktionen, Terra als Zweitfarbe.</span></div>
+        <div class="card p"><b>Tag &amp; Nacht</b><span>Hell als Standard, Dark-Mode optional fürs Nachtradeln.</span></div>
+      </div></div>
+    </div>
+  </section>
+
+  <footer>RYD · Stil 3 „Topo" — heller Papier-Karten-Look, Pine + Terra, Hanken Grotesk.</footer>
+</div>
+</body>
+</html>

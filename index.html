@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RYD – Rad-Routenplaner</title>
+  <meta name="description" content="Fahrrad-Routenplaner für Rennrad & Bikepacking – Karte, Höhenprofil, Untergrund-Analyse." />
+
+  <!-- PWA: installierbar auf Android & iOS -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0B0B0C" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-180.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="RYD" />
+
+  <!-- Schriften: Archivo (Display/UI) + Space Mono (Zahlen/Labels) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <!-- MapLibre GL JS (v4.7.1) – Kartenbibliothek via CDN. -->
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <link href="css/style.css" rel="stylesheet" />
+</head>
+<body>
+  <div class="app">
+
+    <!-- ===== Sidebar (links): Steuerung / Statistik ===== -->
+    <aside class="sidebar">
+      <header class="sidebar__header">
+        <div class="brand">
+          <img class="brand__mark" src="icons/icon-192.png" width="40" height="40" alt="RYD" />
+          <div>
+            <h1 class="sidebar__title">RYD</h1>
+            <p class="sidebar__subtitle">Rad-Routenplaner</p>
+          </div>
+        </div>
+      </header>
+
+      <!-- ===== Streckenübersicht-Card (erscheint, sobald eine Route da ist) ===== -->
+      <section class="route-card" id="routeCard" style="display:none">
+        <div class="route-card__head">
+          <span class="route-card__distance" id="cardDistance">0 km</span>
+          <span class="badge" id="cardDifficulty">–</span>
+        </div>
+        <div class="route-card__grid">
+          <div class="metric">
+            <span class="metric__label">Fahrzeit</span>
+            <span class="metric__value" id="cardTime">—</span>
+          </div>
+          <div class="metric">
+            <span class="metric__label">Höhenmeter</span>
+            <span class="metric__value" id="cardElevation">—</span>
+          </div>
+          <div class="metric">
+            <span class="metric__label">Ø Tempo</span>
+            <span class="metric__value" id="cardSpeed">—</span>
+          </div>
+          <div class="metric">
+            <span class="metric__label">max. Steigung</span>
+            <span class="metric__value" id="cardGradient">—</span>
+          </div>
+        </div>
+        <!-- Untergrund-Balken (gestapelt, nach Oberflächen-Kategorie eingefärbt) -->
+        <div class="surfbar" id="cardSurfaceBar" style="display:none"></div>
+        <div class="route-card__actions">
+          <button id="gpxExport" class="linkbtn">GPX exportieren</button>
+          <button id="cardSave" class="linkbtn">Speichern</button>
+        </div>
+      </section>
+
+      <!-- ===== Ort suchen (immer offen) ===== -->
+      <section class="panel">
+        <h2 class="panel__title">Ort suchen</h2>
+        <div class="field-row">
+          <input id="searchInput" class="input" type="text" placeholder="Ort oder Adresse …" />
+          <button id="searchBtn" class="btn btn--small">Suchen</button>
+        </div>
+        <ul id="searchResults" class="results"></ul>
+      </section>
+
+      <!-- ===== Route planen (immer offen) ===== -->
+      <section class="panel">
+        <h2 class="panel__title">Route planen</h2>
+        <label class="field__label" for="fromInput">Von (Start)</label>
+        <input id="fromInput" class="input" type="text" placeholder="Startadresse oder Ort …" />
+        <label class="field__label" for="toInput">Nach (Ziel)</label>
+        <input id="toInput" class="input" type="text" placeholder="Zieladresse oder Ort …" />
+        <button id="routeByAddress" class="btn btn--block">Route berechnen</button>
+
+        <p class="panel__hint">
+          … oder direkt auf die Karte klicken. Marker ziehen passt die Route an.
+        </p>
+
+        <label class="field__label" for="ghProfile">Sportart / Profil</label>
+        <select id="ghProfile" class="input">
+          <option value="bike">Fahrrad / Trekking</option>
+          <option value="racingbike">Rennrad</option>
+          <option value="gravel">Gravel / Bikepacking</option>
+          <option value="mtb">Mountainbike</option>
+          <option value="foot">Zu Fuß</option>
+        </select>
+
+        <label class="field__label" for="paceRange">Durchschnittstempo: <span id="paceLabel">18 km/h · gemütlich</span></label>
+        <div class="pace-row">
+          <input id="paceRange" class="range" type="range" min="15" max="45" step="1" value="18" />
+          <input id="paceNum" class="input pace-num" type="number" min="15" max="45" step="1" value="18" />
+        </div>
+
+        <!-- Wegpunkt-Liste mit Einzel-Löschen -->
+        <div id="waypointList" class="wplist"></div>
+
+        <div class="btn-row">
+          <button id="reverseRoute" class="btn btn--small btn--ghost">Richtung umkehren</button>
+          <button id="roundTrip" class="btn btn--small btn--ghost">Hin &amp; zurück</button>
+        </div>
+        <button id="clearRoute" class="btn btn--block btn--ghost">Route löschen</button>
+
+        <label class="btn btn--block btn--ghost" for="gpxFile">GPX-Track laden …</label>
+        <input id="gpxFile" type="file" accept=".gpx,application/gpx+xml" hidden />
+      </section>
+
+      <!-- ===== Einstellungen (Routing-Anbieter) – einklappbar ===== -->
+      <details class="acc" id="accSettings">
+        <summary class="acc__sum">Einstellungen <span class="chev">›</span></summary>
+        <div class="acc__body">
+          <label class="field__label" for="routeProvider">Routing-Anbieter</label>
+          <select id="routeProvider" class="input">
+            <option value="brouter">BRouter – kostenlos, ohne Key</option>
+            <option value="graphhopper">GraphHopper – mit API-Key</option>
+          </select>
+
+          <div id="ghKeyRow">
+            <label class="field__label" for="ghKey">GraphHopper API-Key</label>
+            <div class="field-row">
+              <input id="ghKey" class="input" type="password" placeholder="API-Key …" />
+              <button id="ghKeySave" class="btn btn--small">OK</button>
+            </div>
+          </div>
+
+          <label class="check">
+            <input type="checkbox" id="demoMode" />
+            <span>Demo-Modus (ohne Netz, offline testbar)</span>
+          </label>
+        </div>
+      </details>
+
+      <!-- ===== Oberfläche (M6) – einklappbar, nur bei Surface-Daten ===== -->
+      <details class="acc" id="surfacePanel" style="display:none">
+        <summary class="acc__sum">Oberfläche <span class="chev">›</span></summary>
+        <div class="acc__body">
+          <p class="panel__hint" id="surfaceNote">
+            Tipp: Auf einen Oberflächen-Typ klicken, um ihn hervorzuheben.
+          </p>
+          <div id="surfaceStats" class="surface-list"></div>
+        </div>
+      </details>
+
+      <!-- ===== Gespeicherte Routen (M7) – einklappbar ===== -->
+      <details class="acc" id="accSaved">
+        <summary class="acc__sum">Gespeicherte Routen <span class="chev">›</span></summary>
+        <div class="acc__body">
+          <div class="field-row">
+            <input id="routeName" class="input" type="text" placeholder="Routenname …" />
+            <button id="saveRoute" class="btn btn--small">Speichern</button>
+          </div>
+          <ul id="savedList" class="saved"></ul>
+        </div>
+      </details>
+
+      <footer class="sidebar__footer">
+        <span id="statusBar" class="status">Bereit.</span>
+      </footer>
+    </aside>
+
+    <!-- ===== Hauptbereich (rechts): Karte + Höhenprofil ===== -->
+    <main class="content">
+      <!-- Kartenstil-Umschalter (über der Karte, oben links). -->
+      <div class="map-overlay">
+        <select id="mapStyle" class="map-style-select" title="Kartenstil wählen">
+          <option value="liberty">Karte: Liberty</option>
+          <option value="bright">Karte: Bright</option>
+          <option value="positron">Karte: Hell</option>
+        </select>
+      </div>
+
+      <div id="map" class="map"></div>
+
+      <!-- Live-Navigation: Standort-Button + HUD über der Karte -->
+      <button id="navBtn" class="nav-fab" title="Live-Navigation (GPS)" aria-label="Live-Navigation starten">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12 2 L20.5 21 L12 16.5 L3.5 21 Z"/>
+        </svg>
+      </button>
+      <div id="navHud" class="nav-hud" style="display:none">
+        <div class="nav-hud__row">
+          <div><span class="nav-hud__label">Tempo</span><span id="navSpeed" class="nav-hud__val">– km/h</span></div>
+          <div><span class="nav-hud__label">Rest</span><span id="navRemain" class="nav-hud__val">—</span></div>
+          <div><span class="nav-hud__label">Ankunft in</span><span id="navEta" class="nav-hud__val">—</span></div>
+        </div>
+        <div id="navWarn" class="nav-hud__warn" style="display:none">⚠ Abseits der Route</div>
+      </div>
+
+      <!-- Höhenprofil-Panel unten (M3). -->
+      <section class="elevation" id="elevation">
+        <div class="elevation__head">
+          <span class="elevation__title">Höhenprofil</span>
+          <span id="eleStats" class="elevation__stats"></span>
+        </div>
+        <div class="elevation__chart">
+          <canvas id="eleChart"></canvas>
+          <p class="elevation__hint" id="eleHint">
+            Höhenprofil erscheint, sobald ein Track mit Höhendaten geladen ist.
+          </p>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <!-- Bibliotheken via CDN: MapLibre (Karte) + Chart.js (Höhenprofil). -->
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <!--
+    Eigene Module als klassische Scripts (KEINE ES-Module wegen file://-Start).
+    Reihenfolge = Abhängigkeits-Reihenfolge.
+  -->
+  <script src="js/state.js"></script>
+  <script src="js/geo.js"></script>
+  <script src="js/gpx.js"></script>
+  <script src="js/surface.js"></script>
+  <script src="js/stats.js"></script>
+  <script src="js/elevation.js"></script>
+  <script src="js/mock.js"></script>
+  <script src="js/brouter.js"></script>
+  <script src="js/routing.js"></script>
+  <script src="js/geocode.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/navigation.js"></script>
+  <script src="js/app.js"></script>
+
+  <!-- PWA: Service Worker registrieren (nur über http/https, nicht file://). -->
+  <script>
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js").catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>

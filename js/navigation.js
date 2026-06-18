@@ -1,0 +1,137 @@
+/*
+  navigation.js – Live-Navigation per GPS (v1)
+  --------------------------------------------
+  Zeigt die eigene Position live auf der Karte (Standort-Marker mit Blick-
+  richtung), folgt ihr und zeigt – wenn eine Route aktiv ist – Restdistanz,
+  Ankunftszeit (aus dem Wunsch-Tempo) und eine Warnung beim Abweichen.
+
+  GPS/Geolocation funktioniert nur in einer "sicheren" Umgebung (https oder
+  localhost), NICHT über file://. Auf dem gehosteten https-Deployment läuft es.
+
+  Echte Turn-by-Turn-Sprachansagen (Komoot-Stil) kommen später – die brauchen
+  Abbiege-Anweisungen vom Router.
+*/
+
+const OFFROUTE_M = 60; // ab dieser Abweichung gilt man als "abseits der Route"
+
+let navActive = false;
+let navWatchId = null;
+let userMarker = null;
+
+/** Verdrahtet den Navigations-Button (einmalig beim Start). */
+function initNavigation() {
+  const btn = document.getElementById("navBtn");
+  if (btn) btn.addEventListener("click", toggleNavigation);
+}
+
+function toggleNavigation() {
+  if (navActive) stopNavigation();
+  else startNavigation();
+}
+
+function startNavigation() {
+  if (!("geolocation" in navigator)) {
+    flashStatus("Dieses Gerät/Browser unterstützt kein GPS.", "warn");
+    return;
+  }
+  if (!window.isSecureContext) {
+    flashStatus("GPS braucht HTTPS (oder localhost) – die installierte/online App nutzen.", "warn");
+    return;
+  }
+
+  navActive = true;
+  document.getElementById("navBtn").classList.add("nav-fab--on");
+  document.getElementById("navHud").style.display = "";
+  flashStatus("Navigation gestartet – GPS wird gesucht …");
+
+  navWatchId = navigator.geolocation.watchPosition(
+    onPosition,
+    (err) => {
+      flashStatus("GPS-Fehler: " + err.message, "warn");
+      stopNavigation();
+    },
+    { enableHighAccuracy: true, maximumAge: 1000, timeout: 12000 }
+  );
+}
+
+function stopNavigation() {
+  navActive = false;
+  if (navWatchId != null) {
+    navigator.geolocation.clearWatch(navWatchId);
+    navWatchId = null;
+  }
+  if (userMarker) {
+    userMarker.remove();
+    userMarker = null;
+  }
+  const btn = document.getElementById("navBtn");
+  if (btn) btn.classList.remove("nav-fab--on");
+  const hud = document.getElementById("navHud");
+  if (hud) hud.style.display = "none";
+  flashStatus("Navigation beendet.");
+}
+
+/** Reaktion auf jede neue GPS-Position. */
+function onPosition(pos) {
+  const c = pos.coords;
+  const here = { lat: c.latitude, lon: c.longitude };
+
+  showUserMarker(here, c.heading);
+  // Karte folgt der Position (Nordausrichtung; der Marker zeigt die Richtung).
+  state.map.easeTo({
+    center: [here.lon, here.lat],
+    zoom: Math.max(state.map.getZoom(), 14),
+    duration: 600
+  });
+
+  updateNavHud(here, c.speed);
+}
+
+/** Standort-Marker (Richtungspfeil) zeigen/aktualisieren. */
+function showUserMarker(here, heading) {
+  if (!userMarker) {
+    const el = document.createElement("div");
+    el.className = "user-marker";
+    el.innerHTML = '<span class="user-marker__arrow"></span>';
+    userMarker = new maplibregl.Marker({ element: el, rotationAlignment: "map" });
+    userMarker.setLngLat([here.lon, here.lat]).addTo(state.map);
+  } else {
+    userMarker.setLngLat([here.lon, here.lat]);
+  }
+  if (heading != null && !Number.isNaN(heading)) userMarker.setRotation(heading);
+}
+
+/** HUD aktualisieren: Tempo, Restdistanz, Ankunft, Off-Route. */
+function updateNavHud(here, speedMs) {
+  document.getElementById("navSpeed").textContent =
+    speedMs != null && speedMs >= 0 ? Math.round(speedMs * 3.6) + " km/h" : "– km/h";
+
+  const rest = document.getElementById("navRemain");
+  const eta = document.getElementById("navEta");
+  const warn = document.getElementById("navWarn");
+
+  const pts = state.trackPoints;
+  if (pts.length < 2) {
+    rest.textContent = "—";
+    eta.textContent = "—";
+    warn.style.display = "none";
+    return;
+  }
+
+  // Nächsten Routenpunkt suchen -> Restdistanz entlang der Route.
+  let bestIdx = 0;
+  let bestD = Infinity;
+  for (let i = 0; i < pts.length; i++) {
+    const d = haversine(here, pts[i]);
+    if (d < bestD) {
+      bestD = d;
+      bestIdx = i;
+    }
+  }
+  const cum = cumulativeDistances(pts);
+  const remainingM = cum[cum.length - 1] - cum[bestIdx];
+
+  rest.textContent = (remainingM / 1000).toFixed(1).replace(".", ",") + " km";
+  eta.textContent = formatDuration(estimateDuration(remainingM, getAvgSpeed()));
+  warn.style.display = bestD > OFFROUTE_M ? "" : "none";
+}

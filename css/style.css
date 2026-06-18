@@ -1,0 +1,241 @@
+/*
+  RYD – Stylesheet · Stil „Mono"
+  ------------------------------
+  Puristisch: Schwarz/Weiß + EIN Ultramarin-Akzent. Archivo (Display/UI) +
+  Space Mono (Zahlen/Labels) für einen präzisen „Radcomputer/Tacho"-Look.
+  Scharfe Kanten, harte Hierarchie. Layout per CSS-Grid:
+    .app     -> [ Sidebar (fest) | Hauptbereich (flexibel) ]
+    .content -> [ Karte (flexibel) / Höhenprofil (fest) ]
+*/
+
+:root{
+  --sidebar-width:340px;
+  --elevation-height:200px;
+
+  --bg:#0B0B0C;        /* App-Hintergrund (near-black) */
+  --panel:#141416;     /* Panels / Karten */
+  --panel2:#1A1A1D;
+  --input:#0E0E10;     /* Eingabefelder */
+  --content-bg:#0d0d0f;
+  --text:#FFFFFF;
+  --muted:#9A9A9F;
+  --accent:#3D5AFE;    /* einziger Akzent: Ultramarin */
+  --accent-hover:#2E47E0;
+  --danger:#FF4438;
+  --line:#2A2A2E;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+
+body{
+  font-family:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color:var(--text);
+  background:var(--content-bg);
+  overflow:hidden;
+}
+
+/* Mono-Schrift für Zahlen, Labels, Status – das „Instrument"-Gefühl. */
+.status,.metric__label,.badge,.surf__val,.saved__meta,.elevation__stats,
+.wp__label,.map-style-select,.panel__hint,.field__label{
+  font-family:"Space Mono",ui-monospace,monospace;
+}
+
+/* ===== Gesamtlayout ===== */
+.app{display:grid;grid-template-columns:var(--sidebar-width) 1fr;height:100vh;width:100vw}
+
+/* ===== Sidebar ===== */
+.sidebar{
+  background:var(--bg);
+  border-right:1px solid var(--line);
+  display:flex;flex-direction:column;gap:12px;padding:16px;overflow-y:auto;
+}
+.sidebar__header{border-bottom:1px solid var(--line);padding-bottom:14px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand__mark{flex:none;border-radius:11px}
+.sidebar__title{font-size:26px;font-weight:800;letter-spacing:-.02em;color:#fff;line-height:1}
+.sidebar__subtitle{font-family:"Space Mono",monospace;font-size:11px;letter-spacing:.06em;color:var(--muted);margin-top:3px}
+
+.sidebar__footer{margin-top:auto;border-top:1px solid var(--line);padding-top:12px}
+.status{display:block;font-size:12px;color:var(--muted);padding:8px 10px;border-radius:6px}
+.status--warn{color:#FFD479;background:rgba(245,158,11,.14);border:1px solid rgba(245,158,11,.4);font-weight:700}
+.status--ok{color:#A9B6FF;background:rgba(61,90,254,.16);border:1px solid rgba(61,90,254,.4)}
+
+/* ===== Panel-Box (offene Sektionen) ===== */
+.panel{
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:14px;display:flex;flex-direction:column;gap:10px;
+}
+.panel__title{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.panel__hint{font-size:12px;line-height:1.5;color:var(--muted)}
+
+/* ===== Einklappbare Sektionen (native <details>) ===== */
+.acc{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.acc__sum{
+  list-style:none;cursor:pointer;padding:14px;font-size:13px;font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.acc__sum::-webkit-details-marker{display:none}
+.acc__sum:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:10px}
+.chev{color:var(--muted);transition:transform .15s ease;font-size:18px}
+.acc[open] .chev{transform:rotate(90deg)}
+.acc__body{padding:0 14px 14px;display:flex;flex-direction:column;gap:10px}
+@media (prefers-reduced-motion:reduce){.chev{transition:none}}
+
+/* ===== Streckenübersicht-Card ===== */
+.route-card{
+  background:var(--panel);
+  border:1px solid var(--line);border-left:3px solid var(--accent);
+  border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px;
+}
+.route-card__head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.route-card__distance{font-size:30px;font-weight:800;color:#fff;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:4px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.badge--easy{background:rgba(61,90,254,.20);color:#A9B6FF}
+.badge--med{background:rgba(245,158,11,.20);color:#FCD34D}
+.badge--hard{background:rgba(255,68,56,.20);color:#FCA5A5}
+
+.route-card__grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric__label{display:block;font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.metric__value{display:block;font-size:16px;font-weight:700;margin-top:3px;font-variant-numeric:tabular-nums}
+
+/* Gestapelter Untergrund-Balken (scharfe Kanten) */
+.surfbar{display:flex;height:8px;border-radius:2px;overflow:hidden;background:var(--input)}
+.surfbar__seg{height:100%}
+
+.route-card__actions{display:flex;gap:16px;border-top:1px solid var(--line);padding-top:10px}
+.linkbtn{background:none;border:none;color:var(--accent);font-family:"Space Mono",monospace;font-size:12px;font-weight:700;cursor:pointer;padding:0;text-transform:uppercase;letter-spacing:.04em}
+.linkbtn:hover{text-decoration:underline}
+
+/* ===== Formularelemente ===== */
+.field__label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.field-row{display:flex;gap:8px}
+.field-row .input{flex:1;min-width:0}
+
+.input{
+  background:var(--input);border:1px solid var(--line);border-radius:8px;color:var(--text);
+  padding:9px 10px;font-size:13px;width:100%;font-family:"Archivo",sans-serif;
+}
+.input:focus{outline:none;border-color:var(--accent)}
+select.input{cursor:pointer}
+
+.range{width:100%;accent-color:var(--accent);cursor:pointer}
+.pace-row{display:flex;gap:8px;align-items:center}
+.pace-row .range{flex:1}
+.pace-num{width:64px;flex:none;text-align:center;font-family:"Space Mono",monospace}
+
+.check{display:flex;align-items:center;gap:8px;font-size:12.5px;cursor:pointer}
+.check input{width:15px;height:15px;accent-color:var(--accent);cursor:pointer}
+
+/* ===== Buttons ===== */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;
+  background:var(--accent);color:#fff;border:1px solid transparent;border-radius:8px;
+  padding:10px 12px;font-size:13px;font-weight:700;cursor:pointer;
+  transition:background .15s,border-color .15s;letter-spacing:.01em;
+}
+.btn:hover{background:var(--accent-hover)}
+.btn--block{width:100%}
+.btn--small{padding:8px 10px;font-size:12px}
+.btn--ghost{background:transparent;border-color:var(--line);color:var(--text)}
+.btn--ghost:hover{background:rgba(255,255,255,.06)}
+.btn--danger{background:transparent;border-color:var(--danger);color:var(--danger)}
+.btn--danger:hover{background:rgba(255,68,56,.14)}
+.btn-row{display:flex;gap:8px}
+.btn-row .btn{flex:1}
+
+/* ===== Wegpunkt-Liste ===== */
+.wplist{display:flex;flex-direction:column;gap:6px}
+.wplist__empty{font-size:12.5px;color:var(--muted)}
+.wp{display:flex;align-items:center;gap:8px;background:var(--input);border:1px solid var(--line);border-radius:8px;padding:5px 8px}
+.wp__tag{flex:none;width:22px;height:22px;border-radius:6px;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.wp__label{flex:1;min-width:0;font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.wp__del{flex:none;background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;line-height:1;padding:3px 6px;border-radius:4px}
+.wp__del:hover{color:var(--danger);background:rgba(255,68,56,.12)}
+
+/* ===== Ortssuche-Ergebnisse ===== */
+.results{list-style:none;display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:220px;overflow-y:auto}
+.results:empty{margin-top:0}
+.result{display:flex;gap:6px}
+.result__name{flex:1;min-width:0;text-align:left;font-size:12.5px;line-height:1.35;padding:8px 9px;background:var(--input);border:1px solid var(--line);border-radius:8px;color:var(--text);cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.result__name:hover,.result__name:focus{border-color:var(--accent);background:rgba(61,90,254,.12);outline:none}
+.result__add{flex:none;width:36px;background:var(--input);border:1px solid var(--line);border-radius:8px;color:var(--accent);font-size:16px;font-weight:700;cursor:pointer}
+.result__add:hover,.result__add:focus{border-color:var(--accent);background:rgba(61,90,254,.12);outline:none}
+
+/* ===== Oberflächen-Liste ===== */
+.surface-list{display:flex;flex-direction:column;gap:8px}
+.surf{display:grid;grid-template-columns:14px 1fr auto;grid-template-areas:"swatch label val" "bar bar bar";align-items:center;gap:4px 8px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;cursor:pointer;transition:border-color .15s,background .15s}
+.surf:hover{background:rgba(255,255,255,.05)}
+.surf--active{border-color:var(--accent);background:rgba(61,90,254,.12)}
+.surf__swatch{grid-area:swatch;width:14px;height:14px;border-radius:3px}
+.surf__label{grid-area:label;font-size:13px;font-weight:600}
+.surf__val{grid-area:val;font-size:11.5px;color:var(--muted)}
+.surf__bar{grid-area:bar;height:6px;background:var(--input);border-radius:3px;overflow:hidden}
+.surf__bar-fill{display:block;height:100%;border-radius:3px}
+
+/* ===== Gespeicherte Routen ===== */
+.saved{list-style:none;display:flex;flex-direction:column;gap:8px}
+.saved__empty{font-size:12.5px;color:var(--muted)}
+.saved__item{background:var(--input);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.saved__name{font-size:13px;font-weight:700;margin-bottom:3px}
+.saved__meta{font-size:10.5px;color:var(--muted);margin-bottom:6px;letter-spacing:.04em}
+.saved__actions{display:flex;gap:6px;flex-wrap:wrap}
+
+/* ===== Hauptbereich ===== */
+.content{display:grid;grid-template-rows:1fr var(--elevation-height);min-width:0;position:relative}
+.map{width:100%;height:100%}
+
+/* ===== Höhenprofil-Panel ===== */
+.elevation{background:var(--bg);border-top:1px solid var(--line);display:flex;flex-direction:column;padding:10px 14px 14px}
+.elevation__head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.elevation__title{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.elevation__stats{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.elevation__chart{position:relative;flex:1;min-height:0}
+.elevation__chart canvas{width:100% !important;height:100% !important}
+.elevation__hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;color:var(--muted)}
+
+/* ===== Karten-Overlay + Marker ===== */
+.map-overlay{position:absolute;top:10px;left:10px;z-index:5}
+.map-style-select{background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+.map-style-select:focus{outline:none;border-color:var(--accent)}
+
+.waypoint-marker{width:24px;height:24px;border-radius:7px;border:2px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.5);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.hover-marker{width:14px;height:14px;border-radius:50%;background:var(--accent);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+
+/* ===== Live-Navigation (GPS) ===== */
+.nav-fab{
+  position:absolute;right:16px;bottom:calc(var(--elevation-height) + 16px);z-index:6;
+  width:52px;height:52px;border-radius:14px;border:1px solid var(--line);
+  background:var(--panel);color:#fff;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.45);
+}
+.nav-fab:hover{border-color:var(--accent)}
+.nav-fab--on{background:var(--accent);border-color:var(--accent)}
+.nav-hud{
+  position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:6;
+  background:rgba(13,13,15,.9);backdrop-filter:blur(8px);
+  border:1px solid var(--line);border-radius:12px;padding:9px 16px;
+}
+.nav-hud__row{display:flex;gap:20px;justify-content:center}
+.nav-hud__label{display:block;font-family:"Space Mono",monospace;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.nav-hud__val{display:block;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums;text-align:center}
+.nav-hud__warn{margin-top:6px;text-align:center;font-size:12px;font-weight:700;color:#FFD479}
+.user-marker{width:0;height:0}
+.user-marker__arrow{
+  display:block;width:0;height:0;transform:translate(-9px,-12px);
+  border-left:9px solid transparent;border-right:9px solid transparent;
+  border-bottom:20px solid var(--accent);
+  filter:drop-shadow(0 0 2px rgba(0,0,0,.7));
+}
+
+/* nav-fab auf schmalen Screens (Sidebar oben) etwas tiefer */
+@media (max-width:760px){
+  .nav-fab{bottom:calc(var(--elevation-height) + 12px)}
+}
+
+/* ===== Responsiv ===== */
+@media (max-width:760px){
+  .app{grid-template-columns:1fr;grid-template-rows:auto 1fr}
+  .sidebar{max-height:48vh}
+}

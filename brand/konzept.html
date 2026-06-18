@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RYD – Design-Konzept</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --ink:#0A0D12; --ink2:#11161D; --surf:#161D26; --surf2:#1E2733; --line:#2A3543;
+    --text:#EEF2F6; --muted:#8A97A6;
+    --volt:#C8FF3D; --volt2:#6EF0C2;       /* Hero-Akzent (Lime -> Teal) */
+    --asphalt:#3B82F6; --gravel:#F59E0B; --cobble:#EF4444; --unknown:#94A3B8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Inter",system-ui,sans-serif;background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(110,240,194,.10), transparent 60%),
+    radial-gradient(900px 500px at 0% 0%, rgba(200,255,61,.08), transparent 55%),
+    var(--ink);
+    color:var(--text);line-height:1.55;padding:48px 20px 80px}
+  .wrap{max-width:1040px;margin:0 auto}
+  h1,h2,h3,.display{font-family:"Space Grotesk",sans-serif;letter-spacing:-.01em}
+  .eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--volt);font-weight:600}
+  .muted{color:var(--muted)}
+  section{margin-top:56px}
+  .sec-title{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+    border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:24px}
+  .card{background:linear-gradient(160deg,var(--surf),var(--ink2));border:1px solid var(--line);border-radius:18px}
+  .grid{display:grid;gap:18px}
+
+  /* ---- Hero ---- */
+  .hero{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+  .lockup{display:flex;align-items:center;gap:16px}
+  .word{font-family:"Space Grotesk";font-weight:700;font-size:64px;line-height:1;letter-spacing:.01em}
+  .word .y{color:var(--volt)}
+  .tagline{font-size:18px;color:var(--muted);margin-top:6px}
+  .pill{display:inline-block;font-size:12px;font-weight:600;color:var(--ink);background:var(--volt);
+    border-radius:999px;padding:4px 12px;margin-top:14px}
+
+  /* ---- App-Icon Kacheln ---- */
+  .icons{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-end}
+  .iconwrap{text-align:center}
+  .iconwrap small{display:block;color:var(--muted);margin-top:10px;font-size:12px}
+  .tile{width:128px;height:128px;border-radius:30px;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+  .tile.sm{width:60px;height:60px;border-radius:15px}
+  .homerow{display:flex;gap:16px;align-items:center;background:rgba(255,255,255,.03);
+    border:1px solid var(--line);border-radius:18px;padding:16px}
+
+  /* ---- Farben ---- */
+  .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+  .sw{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+  .sw .chip{height:74px}
+  .sw .meta{padding:10px 12px;font-size:12px}
+  .sw .meta b{font-family:"Space Grotesk";font-weight:600;font-size:13px}
+  .sw .meta span{color:var(--muted)}
+
+  /* ---- Typo ---- */
+  .typo .row{padding:14px 0;border-bottom:1px solid var(--line)}
+  .typo .row:last-child{border-bottom:0}
+  .t-display{font-family:"Space Grotesk";font-weight:700;font-size:40px;letter-spacing:-.02em}
+  .t-h{font-family:"Space Grotesk";font-weight:600;font-size:22px}
+  .t-body{font-size:15px}
+  .t-cap{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+  /* ---- Phone Mockup ---- */
+  .mock{display:flex;gap:34px;flex-wrap:wrap;align-items:center}
+  .phone{width:300px;height:620px;border-radius:46px;background:#05070A;border:10px solid #05070A;
+    box-shadow:0 30px 70px rgba(0,0,0,.6),inset 0 0 0 2px #1c2530;position:relative;overflow:hidden;flex:none}
+  .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:26px;
+    background:#05070A;border-radius:0 0 16px 16px;z-index:6}
+  .screen{position:absolute;inset:0;border-radius:36px;overflow:hidden;background:#0c1117}
+  .map{position:absolute;inset:0;background:
+    linear-gradient(transparent 38px, rgba(255,255,255,.035) 39px) 0 0/100% 40px,
+    linear-gradient(90deg, transparent 38px, rgba(255,255,255,.035) 39px) 0 0/40px 100%,
+    radial-gradient(120% 80% at 60% 30%, #16202b, #0b1016)}
+  .blk{position:absolute;background:rgba(255,255,255,.04);border-radius:6px}
+  .topbar{position:absolute;top:38px;left:14px;right:14px;height:44px;background:rgba(12,17,23,.82);
+    backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;display:flex;align-items:center;
+    gap:10px;padding:0 12px;color:var(--muted);font-size:13px;z-index:5}
+  .dot{width:9px;height:9px;border-radius:50%;flex:none}
+  .fab{position:absolute;right:16px;bottom:230px;width:54px;height:54px;border-radius:18px;background:var(--volt);
+    display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(200,255,61,.35);z-index:5}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(180deg,#121922,#0c1117);
+    border-top:1px solid var(--line);border-radius:22px 22px 0 0;padding:14px 18px 22px;z-index:5}
+  .handle{width:40px;height:5px;border-radius:3px;background:#33414f;margin:0 auto 14px}
+  .sheet .dist{font-family:"Space Grotesk";font-weight:700;font-size:34px}
+  .badge{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;
+    padding:3px 10px;border-radius:999px;background:rgba(245,158,11,.22);color:#fcd34d}
+  .stats{display:flex;gap:18px;margin-top:12px}
+  .stats div small{display:block;color:var(--muted);font-size:11px}
+  .stats div b{font-family:"Space Grotesk";font-weight:600;font-size:15px}
+  .sbar{display:flex;height:8px;border-radius:5px;overflow:hidden;margin-top:14px}
+  .cta{margin-top:14px;height:46px;border-radius:14px;background:var(--volt);color:var(--ink);
+    font-family:"Space Grotesk";font-weight:700;display:flex;align-items:center;justify-content:center}
+
+  .principles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+  .principles .p{padding:18px}
+  .principles .p b{font-family:"Space Grotesk";display:block;margin-bottom:6px;font-size:15px}
+  .principles .p span{color:var(--muted);font-size:13.5px}
+  footer{margin-top:64px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:20px}
+  a{color:var(--volt)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav style="display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;margin-bottom:30px">
+    <a href="index.html" style="color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px">Übersicht</a>
+    <a href="konzept.html" style="color:var(--ink);background:var(--volt);border:1px solid transparent;border-radius:999px;padding:5px 12px;text-decoration:none;font-weight:600">① Volt</a>
+    <a href="konzept-sunset.html" style="color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px">② Sunset</a>
+    <a href="konzept-topo.html" style="color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px">③ Topo</a>
+    <a href="konzept-mono.html" style="color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px">④ Mono</a>
+  </nav>
+
+  <p class="eyebrow">RYD · Design-Konzept</p>
+  <section style="margin-top:18px">
+    <div class="hero">
+      <div class="lockup">
+        <!-- App-Icon Mark (Y = Routen-Gabelung mit Wegpunkten) -->
+        <svg width="92" height="92" viewBox="0 0 100 100" aria-label="RYD Icon">
+          <defs>
+            <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#11161D"/><stop offset="1" stop-color="#0A0D12"/></linearGradient>
+            <linearGradient id="volt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D2FF4D"/><stop offset="1" stop-color="#6EF0C2"/></linearGradient>
+          </defs>
+          <rect width="100" height="100" rx="24" fill="url(#bg)" stroke="#222C38"/>
+          <g fill="none" stroke="url(#volt)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M31 31 L50 53"/><path d="M69 31 L50 53"/><path d="M50 53 L50 71"/>
+          </g>
+          <g fill="#0A0D12" stroke="url(#volt)" stroke-width="3.2">
+            <circle cx="31" cy="31" r="3.4"/><circle cx="69" cy="31" r="3.4"/><circle cx="50" cy="71" r="3.4"/>
+          </g>
+        </svg>
+        <div>
+          <div class="word">R<span class="y">Y</span>D</div>
+          <div class="tagline">Plane deine Tour. Fahr sie ab.</div>
+          <span class="pill">„RYD" ≈ ride · 3 Buchstaben, app-icon-tauglich</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ LOGO ============ -->
+  <section>
+    <div class="sec-title">Logo · zwei Richtungen</div>
+    <div class="icons">
+      <div class="iconwrap">
+        <svg class="tile" viewBox="0 0 100 100" aria-label="Icon A">
+          <rect width="100" height="100" rx="24" fill="url(#bg)"/>
+          <g fill="none" stroke="url(#volt)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M31 31 L50 53"/><path d="M69 31 L50 53"/><path d="M50 53 L50 71"/>
+          </g>
+          <g fill="#0A0D12" stroke="url(#volt)" stroke-width="3.2">
+            <circle cx="31" cy="31" r="3.4"/><circle cx="69" cy="31" r="3.4"/><circle cx="50" cy="71" r="3.4"/>
+          </g>
+        </svg>
+        <small>A · „Y" = Routen-Gabelung<br>mit Wegpunkten</small>
+      </div>
+
+      <div class="iconwrap">
+        <svg class="tile" viewBox="0 0 100 100" aria-label="Icon B">
+          <rect width="100" height="100" rx="24" fill="url(#bg)"/>
+          <!-- gewundene Route + Start-Punkt + Ziel-Pin -->
+          <path d="M28 76 C 44 66, 30 50, 50 47 C 70 44, 56 28, 74 24"
+                fill="none" stroke="url(#volt)" stroke-width="8.5" stroke-linecap="round"/>
+          <circle cx="28" cy="76" r="5.5" fill="url(#volt)"/>
+          <path d="M74 14 a8 8 0 0 1 8 8 c0 6 -8 12 -8 12 c0 0 -8 -6 -8 -12 a8 8 0 0 1 8 -8 z" fill="url(#volt)"/>
+          <circle cx="74" cy="22" r="3" fill="#0A0D12"/>
+        </svg>
+        <small>B · Route + Ziel-Pin<br>(klassisches Navi-Motiv)</small>
+      </div>
+
+      <!-- Home-Screen Vorschau -->
+      <div class="homerow">
+        <svg class="tile sm" viewBox="0 0 100 100">
+          <rect width="100" height="100" rx="24" fill="url(#bg)"/>
+          <g fill="none" stroke="url(#volt)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M31 31 L50 53"/><path d="M69 31 L50 53"/><path d="M50 53 L50 71"/></g>
+        </svg>
+        <div>
+          <div style="font-family:'Space Grotesk';font-weight:600">RYD</div>
+          <small class="muted">So sieht das Icon klein am Handy aus</small>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FARBEN ============ -->
+  <section>
+    <div class="sec-title">Farbpalette · „Volt" (Empfehlung)</div>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background:linear-gradient(135deg,#D2FF4D,#6EF0C2)"></div><div class="meta"><b>Volt-Akzent</b><br><span>#C8FF3D → #6EF0C2</span></div></div>
+      <div class="sw"><div class="chip" style="background:#0A0D12"></div><div class="meta"><b>Ink</b><br><span>#0A0D12 · Hintergrund</span></div></div>
+      <div class="sw"><div class="chip" style="background:#161D26"></div><div class="meta"><b>Surface</b><br><span>#161D26 · Karten</span></div></div>
+      <div class="sw"><div class="chip" style="background:#EEF2F6"></div><div class="meta"><b>Text</b><br><span>#EEF2F6 / #8A97A6</span></div></div>
+    </div>
+    <p class="muted" style="margin-top:14px;font-size:13.5px">
+      Daten-Farben für den Untergrund bleiben semantisch &amp; unverändert:
+    </p>
+    <div class="swatches" style="margin-top:10px">
+      <div class="sw"><div class="chip" style="background:#3B82F6"></div><div class="meta"><b>Asphalt</b><br><span>#3B82F6</span></div></div>
+      <div class="sw"><div class="chip" style="background:#F59E0B"></div><div class="meta"><b>Schotter</b><br><span>#F59E0B</span></div></div>
+      <div class="sw"><div class="chip" style="background:#EF4444"></div><div class="meta"><b>Kopfstein</b><br><span>#EF4444</span></div></div>
+      <div class="sw"><div class="chip" style="background:#94A3B8"></div><div class="meta"><b>Unbekannt</b><br><span>#94A3B8</span></div></div>
+    </div>
+    <p class="muted" style="margin-top:14px;font-size:13.5px">
+      Alternativen, falls Lime zu „laut" ist: <b style="color:#34E0C4">Electric-Cyan #34E0C4</b> ·
+      <b style="color:#FF6A3D">Sunset-Coral #FF6A3D</b>.
+    </p>
+  </section>
+
+  <!-- ============ TYPO ============ -->
+  <section>
+    <div class="sec-title">Typografie</div>
+    <div class="card typo" style="padding:8px 22px">
+      <div class="row"><span class="t-cap">Display · Space Grotesk 700</span><div class="t-display">42,8&nbsp;km · 2:15&nbsp;h</div></div>
+      <div class="row"><span class="t-cap">Headline · Space Grotesk 600</span><div class="t-h">Deine Gravel-Runde am Elbdeich</div></div>
+      <div class="row"><span class="t-cap">Body · Inter 400/500</span><div class="t-body">Klare, ruhige Lesbarkeit für Listen, Statistik und Hinweise — neutral, technisch, schnell erfassbar.</div></div>
+    </div>
+    <p class="muted" style="margin-top:12px;font-size:13.5px">
+      <b>Space Grotesk</b> (sportlich-geometrisch) für Zahlen &amp; Titel, <b>Inter</b> für UI-Text. Beide kostenlos (Google Fonts / SIL OFL).
+    </p>
+  </section>
+
+  <!-- ============ MOBILE ============ -->
+  <section>
+    <div class="sec-title">App-Design · Mobile (map-first)</div>
+    <div class="mock">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="screen">
+          <div class="map">
+            <div class="blk" style="top:120px;left:30px;width:60px;height:40px"></div>
+            <div class="blk" style="top:240px;left:150px;width:80px;height:54px"></div>
+            <div class="blk" style="top:360px;left:40px;width:70px;height:48px"></div>
+            <svg width="100%" height="100%" style="position:absolute;inset:0">
+              <path d="M60 150 C 120 200, 90 300, 170 330 S 250 430, 210 470"
+                    fill="none" stroke="#C8FF3D" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="60" cy="150" r="7" fill="#22c55e" stroke="#fff" stroke-width="2"/>
+              <circle cx="210" cy="470" r="7" fill="#ef4444" stroke="#fff" stroke-width="2"/>
+            </svg>
+          </div>
+
+          <div class="topbar">
+            <span class="dot" style="background:#22c55e"></span> Hamburg
+            <span style="opacity:.5">→</span>
+            <span class="dot" style="background:#ef4444"></span> Lübeck
+          </div>
+
+          <div class="fab" title="Route planen">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0A0D12" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 5v14M5 12h14"/></svg>
+          </div>
+
+          <div class="sheet">
+            <div class="handle"></div>
+            <div style="display:flex;align-items:center;justify-content:space-between">
+              <span class="dist">42,8&nbsp;km</span>
+              <span class="badge">mittel</span>
+            </div>
+            <div class="stats">
+              <div><small>Fahrzeit</small><b>2:15&nbsp;h</b></div>
+              <div><small>Höhenmeter</small><b>▲ 340&nbsp;m</b></div>
+              <div><small>Ø Tempo</small><b>19&nbsp;km/h</b></div>
+            </div>
+            <div class="sbar">
+              <span style="width:64%;background:#3B82F6"></span>
+              <span style="width:24%;background:#F59E0B"></span>
+              <span style="width:12%;background:#94A3B8"></span>
+            </div>
+            <div class="cta">Tour speichern</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="flex:1;min-width:240px">
+        <div class="principles">
+          <div class="card p"><b>Map-first</b><span>Vollbild-Karte, UI schwebt darüber. Die Tour ist der Star.</span></div>
+          <div class="card p"><b>Bottom-Sheet</b><span>Streckendaten als ziehbares Blatt unten — Daumen-freundlich (Komoot/Google-Muster).</span></div>
+          <div class="card p"><b>Ein Akzent</b><span>Genau eine Volt-Aktion pro Screen. Alles andere ruhig &amp; dunkel.</span></div>
+          <div class="card p"><b>Schnell</b><span>Native Gesten, sofortiges Feedback, 60 fps. Keine schweren Frameworks.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    RYD Design-Konzept · Volt-Palette, Space&nbsp;Grotesk + Inter, map-first Mobile-UI.<br>
+    Logo-Icons sind echtes SVG (skalierbar, app-icon-tauglich) — siehe <code>brand/ryd-icon.svg</code>.
+  </footer>
+</div>
+</body>
+</html>

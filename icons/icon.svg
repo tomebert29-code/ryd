@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512" role="img" aria-label="RYD">
+  <title>RYD</title>
+  <rect width="100" height="100" rx="22" fill="#0B0B0C"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter">
+    <path d="M32 30 L50 52"/>
+    <path d="M68 30 L50 52"/>
+    <path d="M50 52 L50 72"/>
+  </g>
+  <rect x="46" y="48" width="8" height="8" fill="#3D5AFE"/>
+</svg>

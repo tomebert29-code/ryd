@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RYD – Design-Konzepte (Übersicht)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{--ink:#0A0D12;--surf:#161D26;--line:#2A3543;--text:#EEF2F6;--muted:#8A97A6;--volt:#C8FF3D}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Inter",system-ui,sans-serif;color:var(--text);line-height:1.55;background:
+    radial-gradient(1000px 500px at 80% -10%, rgba(110,240,194,.08), transparent 60%), var(--ink);
+    padding:56px 20px 90px}
+  .wrap{max-width:980px;margin:0 auto}
+  h1{font-family:"Space Grotesk",sans-serif;font-size:34px;letter-spacing:-.01em}
+  .eyebrow{font-family:"Space Grotesk";font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--volt);font-weight:600}
+  .lead{color:var(--muted);margin-top:10px;max-width:620px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:18px;margin-top:34px}
+  @media(max-width:520px){.grid{grid-template-columns:1fr}}
+  a.card{display:flex;gap:18px;align-items:center;text-decoration:none;color:inherit;
+    background:linear-gradient(160deg,var(--surf),#0F141B);border:1px solid var(--line);border-radius:18px;padding:18px;
+    transition:border-color .15s, transform .15s}
+  a.card:hover{border-color:var(--volt);transform:translateY(-2px)}
+  .tile{width:96px;height:96px;border-radius:24px;flex:none;box-shadow:0 10px 26px rgba(0,0,0,.5)}
+  .meta h2{font-family:"Space Grotesk";font-size:20px;font-weight:700}
+  .meta p{color:var(--muted);font-size:13.5px;margin-top:4px}
+  .dots{display:flex;gap:6px;margin-top:10px}
+  .dots span{width:16px;height:16px;border-radius:50%;border:1px solid rgba(255,255,255,.15)}
+  footer{margin-top:40px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:20px}
+  code{font-family:ui-monospace,monospace;color:var(--volt)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="eyebrow">RYD · Design-Konzepte</p>
+  <h1>Vier Stil-Richtungen</h1>
+  <p class="lead">Jede Karte führt zu einem ausgearbeiteten Konzept (Logo, Farben, Typografie, Mobile-Mockup). Klick dich durch und sag mir, welche Richtung dich am meisten reizt.</p>
+
+  <div class="grid">
+
+    <!-- Volt -->
+    <a class="card" href="konzept.html">
+      <svg class="tile" viewBox="0 0 100 100">
+        <defs><linearGradient id="v1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#11161D"/><stop offset="1" stop-color="#0A0D12"/></linearGradient>
+        <linearGradient id="v2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D2FF4D"/><stop offset="1" stop-color="#6EF0C2"/></linearGradient></defs>
+        <rect width="100" height="100" rx="24" fill="url(#v1)"/>
+        <g fill="none" stroke="url(#v2)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"><path d="M31 31 L50 53"/><path d="M69 31 L50 53"/><path d="M50 53 L50 71"/></g>
+      </svg>
+      <div class="meta">
+        <h2>① Volt</h2>
+        <p>Dunkel, elektrisches Lime, geometrisch — energetisch &amp; modern.</p>
+        <div class="dots"><span style="background:#C8FF3D"></span><span style="background:#0A0D12"></span><span style="background:#161D26"></span><span style="background:#EEF2F6"></span></div>
+      </div>
+    </a>
+
+    <!-- Sunset -->
+    <a class="card" href="konzept-sunset.html">
+      <svg class="tile" viewBox="0 0 100 100">
+        <defs><linearGradient id="s2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFB13D"/><stop offset="1" stop-color="#FF2E8F"/></linearGradient><clipPath id="sc"><circle cx="50" cy="48" r="22"/></clipPath></defs>
+        <rect width="100" height="100" rx="24" fill="#160E16"/>
+        <g clip-path="url(#sc)"><rect x="28" y="26" width="44" height="44" fill="url(#s2)"/><rect x="28" y="52" width="44" height="2.6" fill="#160E16"/><rect x="28" y="58" width="44" height="3.4" fill="#160E16"/></g>
+      </svg>
+      <div class="meta">
+        <h2>② Sunset</h2>
+        <p>Warm, Amber→Magenta-Verlauf — abenteuerlich, motivierend.</p>
+        <div class="dots"><span style="background:#FF6A3D"></span><span style="background:#FF2E8F"></span><span style="background:#160F18"></span><span style="background:#F8EEF3"></span></div>
+      </div>
+    </a>
+
+    <!-- Topo -->
+    <a class="card" href="konzept-topo.html">
+      <svg class="tile" viewBox="0 0 100 100">
+        <defs><linearGradient id="t2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F6B4F"/><stop offset="1" stop-color="#234F3B"/></linearGradient></defs>
+        <rect width="100" height="100" rx="24" fill="url(#t2)"/>
+        <g stroke="#F4F1E9" fill="none" stroke-width="2.4" opacity="0.45"><circle cx="50" cy="47" r="28"/><circle cx="50" cy="47" r="20"/></g>
+        <path d="M50 28 a12 12 0 0 1 12 12 c0 9 -12 22 -12 22 c0 0 -12 -13 -12 -22 a12 12 0 0 1 12 -12 z" fill="#F4F1E9"/><circle cx="50" cy="40" r="5" fill="#2F6B4F"/>
+      </svg>
+      <div class="meta">
+        <h2>③ Topo</h2>
+        <p>Hell, „Papier-Karte" mit Höhenlinien, Pine-Grün — outdoor &amp; ruhig.</p>
+        <div class="dots"><span style="background:#2F6B4F"></span><span style="background:#F4F1E9"></span><span style="background:#C2683E"></span><span style="background:#1C2A22"></span></div>
+      </div>
+    </a>
+
+    <!-- Mono -->
+    <a class="card" href="konzept-mono.html">
+      <svg class="tile" viewBox="0 0 100 100">
+        <rect width="100" height="100" rx="22" fill="#0B0B0C"/>
+        <g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="square"><path d="M32 30 L50 52"/><path d="M68 30 L50 52"/><path d="M50 52 L50 72"/></g>
+        <rect x="46" y="48" width="8" height="8" fill="#3D5AFE"/>
+      </svg>
+      <div class="meta">
+        <h2>④ Mono</h2>
+        <p>Schwarz/Weiß + ein Ultramarin-Akzent — puristisch, „Tacho-präzise".</p>
+        <div class="dots"><span style="background:#3D5AFE"></span><span style="background:#0B0B0C"></span><span style="background:#141416"></span><span style="background:#FFFFFF"></span></div>
+      </div>
+    </a>
+
+  </div>
+
+  <footer>Tipp: Öffne <code>brand/index.html</code> per Doppelklick. Logos sind echtes, skalierbares SVG.</footer>
+</div>
+</body>
+</html>

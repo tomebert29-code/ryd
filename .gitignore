@@ -1,0 +1,15 @@
+# OMC / Tooling-State (nicht deployen)
+.omc/
+
+# Python / OS
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+
+# Node
+node_modules/
+
+# temporäre Test-/Hilfsdateien
+_*.cjs
+_*.json

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="RYD-Beispiel" xmlns="http://www.topografix.com/GPX/1/1">
+  <metadata><name>RYD Flache Strecke ohne Hoehe</name></metadata>
+  <trk>
+    <name>RYD Flache Strecke ohne Hoehe</name>
+    <trkseg>
+      <trkpt lat="53.550000" lon="9.990000"></trkpt>
+      <trkpt lat="53.550298" lon="9.991814"></trkpt>
+      <trkpt lat="53.550588" lon="9.993629"></trkpt>
+      <trkpt lat="53.550861" lon="9.995443"></trkpt>
+      <trkpt lat="53.551111" lon="9.997258"></trkpt>
+      <trkpt lat="53.551330" lon="9.999072"></trkpt>
+      <trkpt lat="53.551512" lon="10.000886"></trkpt>
+      <trkpt lat="53.551652" lon="10.002701"></trkpt>
+      <trkpt lat="53.551746" lon="10.004515"></trkpt>
+      <trkpt lat="53.551792" lon="10.006330"></trkpt>
+      <trkpt lat="53.551788" lon="10.008144"></trkpt>
+      <trkpt lat="53.551735" lon="10.009958"></trkpt>
+      <trkpt lat="53.551634" lon="10.011773"></trkpt>
+      <trkpt lat="53.551487" lon="10.013587"></trkpt>
+      <trkpt lat="53.551299" lon="10.015402"></trkpt>
+      <trkpt lat="53.551075" lon="10.017216"></trkpt>
+      <trkpt lat="53.550822" lon="10.019030"></trkpt>
+      <trkpt lat="53.550545" lon="10.020845"></trkpt>
+      <trkpt lat="53.550254" lon="10.022659"></trkpt>
+      <trkpt lat="53.549955" lon="10.024474"></trkpt>
+      <trkpt lat="53.549658" lon="10.026288"></trkpt>
+      <trkpt lat="53.549370" lon="10.028102"></trkpt>
+      <trkpt lat="53.549099" lon="10.029917"></trkpt>
+      <trkpt lat="53.548854" lon="10.031731"></trkpt>
+      <trkpt lat="53.548640" lon="10.033546"></trkpt>
+      <trkpt lat="53.548464" lon="10.035360"></trkpt>
+      <trkpt lat="53.548331" lon="10.037174"></trkpt>
+      <trkpt lat="53.548244" lon="10.038989"></trkpt>
+      <trkpt lat="53.548205" lon="10.040803"></trkpt>
+      <trkpt lat="53.548217" lon="10.042618"></trkpt>
+      <trkpt lat="53.548277" lon="10.044432"></trkpt>
+      <trkpt lat="53.548386" lon="10.046246"></trkpt>
+      <trkpt lat="53.548539" lon="10.048061"></trkpt>
+      <trkpt lat="53.548732" lon="10.049875"></trkpt>
+      <trkpt lat="53.548961" lon="10.051690"></trkpt>
+      <trkpt lat="53.549219" lon="10.053504"></trkpt>
+      <trkpt lat="53.549498" lon="10.055318"></trkpt>
+      <trkpt lat="53.549791" lon="10.057133"></trkpt>
+      <trkpt lat="53.550090" lon="10.058947"></trkpt>
+      <trkpt lat="53.550386" lon="10.060762"></trkpt>
+    </trkseg>
+  </trk>
+</gpx>

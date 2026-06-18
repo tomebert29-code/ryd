@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RYD – Stil 4 · Mono</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#0B0B0C; --surf:#141416; --surf2:#1A1A1D; --line:#2A2A2E;
+    --text:#FFFFFF; --muted:#9A9A9F;
+    --accent:#3D5AFE;
+    --asphalt:#3B82F6; --gravel:#F59E0B; --cobble:#EF4444; --unknown:#94A3B8;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Archivo",system-ui,sans-serif;color:var(--text);line-height:1.5;background:var(--bg);padding:20px 20px 80px}
+  .wrap{max-width:1040px;margin:0 auto}
+  .mono{font-family:"Space Mono",monospace}
+  .nav{display:flex;gap:8px;flex-wrap:wrap;font-size:12.5px;margin-bottom:30px;font-family:"Space Mono",monospace}
+  .nav a{color:var(--muted);text-decoration:none;border:1px solid var(--line);border-radius:4px;padding:5px 12px}
+  .nav a.active{color:#fff;background:var(--accent);border-color:transparent}
+  .eyebrow{font-family:"Space Mono",monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+  .muted{color:var(--muted)}
+  section{margin-top:52px}
+  .sec-title{font-family:"Space Mono",monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:24px}
+  .card{background:var(--surf);border:1px solid var(--line);border-radius:10px}
+  .hero{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+  .lockup{display:flex;align-items:center;gap:18px}
+  .word{font-weight:800;font-size:66px;line-height:1;letter-spacing:-.02em}
+  .word .y{color:var(--accent)}
+  .tagline{font-size:18px;color:var(--muted);margin-top:6px;font-family:"Space Mono",monospace}
+  .pill{display:inline-block;font-family:"Space Mono",monospace;font-size:12px;font-weight:700;color:#fff;background:var(--accent);border-radius:4px;padding:4px 12px;margin-top:14px}
+  .icons{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-end}
+  .iconwrap{text-align:center}
+  .iconwrap small{display:block;color:var(--muted);margin-top:10px;font-size:12px;font-family:"Space Mono",monospace}
+  .tile{width:128px;height:128px;border-radius:22px;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+  .tile.sm{width:60px;height:60px;border-radius:12px}
+  .homerow{display:flex;gap:16px;align-items:center;background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:16px}
+  .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+  .sw{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .sw .chip{height:74px}
+  .sw .meta{padding:10px 12px;font-size:12px;font-family:"Space Mono",monospace}
+  .sw .meta b{font-weight:700;font-size:13px}
+  .sw .meta span{color:var(--muted)}
+  .typo .row{padding:14px 0;border-bottom:1px solid var(--line)}
+  .typo .row:last-child{border-bottom:0}
+  .t-display{font-weight:800;font-size:42px;letter-spacing:-.02em}
+  .t-h{font-weight:700;font-size:22px}
+  .t-body{font-family:"Space Mono",monospace;font-size:14px}
+  .t-cap{font-family:"Space Mono",monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .mock{display:flex;gap:34px;flex-wrap:wrap;align-items:center}
+  .phone{width:300px;height:620px;border-radius:42px;background:#000;border:10px solid #000;box-shadow:0 30px 70px rgba(0,0,0,.7);position:relative;overflow:hidden;flex:none}
+  .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:120px;height:26px;background:#000;border-radius:0 0 16px 16px;z-index:6}
+  .screen{position:absolute;inset:0;border-radius:32px;overflow:hidden;background:#0d0d0f}
+  .map{position:absolute;inset:0;background:
+    linear-gradient(transparent 38px, rgba(255,255,255,.05) 39px) 0 0/100% 40px,
+    linear-gradient(90deg, transparent 38px, rgba(255,255,255,.05) 39px) 0 0/40px 100%,
+    #0d0d0f}
+  .blk{position:absolute;background:rgba(255,255,255,.06);border-radius:2px}
+  .topbar{position:absolute;top:38px;left:14px;right:14px;height:44px;background:rgba(13,13,15,.85);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;gap:10px;padding:0 12px;color:var(--muted);font-size:12px;z-index:5;font-family:"Space Mono",monospace}
+  .dot{width:9px;height:9px;border-radius:50%;flex:none}
+  .fab{position:absolute;right:16px;bottom:230px;width:54px;height:54px;border-radius:12px;background:var(--accent);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(61,90,254,.45);z-index:5}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:#141416;border-top:1px solid var(--line);border-radius:14px 14px 0 0;padding:14px 18px 22px;z-index:5}
+  .handle{width:40px;height:5px;border-radius:2px;background:#33333a;margin:0 auto 14px}
+  .sheet .dist{font-weight:800;font-size:36px;letter-spacing:-.02em}
+  .badge{font-family:"Space Mono",monospace;font-size:11px;font-weight:700;text-transform:uppercase;padding:3px 10px;border-radius:4px;background:rgba(61,90,254,.18);color:#a9b6ff}
+  .stats{display:flex;gap:18px;margin-top:12px}
+  .stats div small{display:block;color:var(--muted);font-size:10.5px;font-family:"Space Mono",monospace;text-transform:uppercase;letter-spacing:.08em}
+  .stats div b{font-weight:700;font-size:16px}
+  .sbar{display:flex;height:8px;border-radius:2px;overflow:hidden;margin-top:14px}
+  .cta{margin-top:14px;height:46px;border-radius:8px;background:var(--accent);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .principles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+  .principles .p{padding:18px}
+  .principles .p b{display:block;margin-bottom:6px;font-size:15px;font-weight:700}
+  .principles .p span{color:var(--muted);font-size:13.5px}
+  footer{margin-top:64px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:20px;font-family:"Space Mono",monospace}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="nav">
+    <a href="index.html">Übersicht</a>
+    <a href="konzept.html">① Volt</a>
+    <a href="konzept-sunset.html">② Sunset</a>
+    <a href="konzept-topo.html">③ Topo</a>
+    <a href="konzept-mono.html" class="active">④ Mono</a>
+  </nav>
+
+  <p class="eyebrow">RYD · Stil 4 — Mono</p>
+  <section style="margin-top:16px">
+    <div class="hero">
+      <div class="lockup">
+        <svg width="92" height="92" viewBox="0 0 100 100" aria-label="RYD">
+          <rect width="100" height="100" rx="22" fill="#0B0B0C" stroke="#2A2A2E"/>
+          <g fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter">
+            <path d="M32 30 L50 52"/><path d="M68 30 L50 52"/><path d="M50 52 L50 72"/>
+          </g>
+          <rect x="46" y="48" width="8" height="8" fill="#3D5AFE"/>
+        </svg>
+        <div>
+          <div class="word">R<span class="y">Y</span>D</div>
+          <div class="tagline">Präzise. Schnell. Pur.</div>
+          <span class="pill">Schwarz/Weiß · ein Akzent</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-title">Logo · zwei Richtungen</div>
+    <div class="icons">
+      <div class="iconwrap">
+        <svg class="tile" viewBox="0 0 100 100" aria-label="Icon A">
+          <rect width="100" height="100" rx="22" fill="#0B0B0C"/>
+          <g fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"><path d="M32 30 L50 52"/><path d="M68 30 L50 52"/><path d="M50 52 L50 72"/></g>
+          <rect x="46" y="48" width="8" height="8" fill="#3D5AFE"/>
+        </svg>
+        <small>A · Monoline-„Y"<br>mit Akzent-Knoten</small>
+      </div>
+      <div class="iconwrap">
+        <svg class="tile" viewBox="0 0 100 100" aria-label="Icon B">
+          <rect width="100" height="100" rx="22" fill="#0B0B0C"/>
+          <text x="50" y="52" text-anchor="middle" dominant-baseline="central" font-family="Archivo" font-weight="800" font-size="34" letter-spacing="-1" fill="#FFFFFF">RYD</text>
+          <rect x="34" y="68" width="32" height="4" fill="#3D5AFE"/>
+        </svg>
+        <small>B · Brutalist-Wortmarke<br>+ Akzent-Balken</small>
+      </div>
+      <div class="homerow">
+        <svg class="tile sm" viewBox="0 0 100 100">
+          <rect width="100" height="100" rx="22" fill="#0B0B0C"/>
+          <g fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="square"><path d="M32 30 L50 52"/><path d="M68 30 L50 52"/><path d="M50 52 L50 72"/></g>
+          <rect x="46" y="48" width="8" height="8" fill="#3D5AFE"/>
+        </svg>
+        <div><div style="font-weight:700">RYD</div><small class="muted mono">Icon am Homescreen</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-title">Farbpalette · mono + 1</div>
+    <div class="swatches">
+      <div class="sw"><div class="chip" style="background:#3D5AFE"></div><div class="meta"><b>Ultramarin</b><br><span>#3D5AFE · einziger Akzent</span></div></div>
+      <div class="sw"><div class="chip" style="background:#0B0B0C"></div><div class="meta"><b>Black</b><br><span>#0B0B0C</span></div></div>
+      <div class="sw"><div class="chip" style="background:#141416"></div><div class="meta"><b>Surface</b><br><span>#141416</span></div></div>
+      <div class="sw"><div class="chip" style="background:#FFFFFF"></div><div class="meta"><b>White</b><br><span>#FFFFFF / #9A9A9F</span></div></div>
+    </div>
+    <p class="muted" style="margin-top:12px;font-size:13.5px">Strikt monochrom — der Akzent erscheint nur dort, wo es zählt (Aktion, aktiver Zustand).</p>
+  </section>
+
+  <section>
+    <div class="sec-title">Typografie · Archivo + Space Mono</div>
+    <div class="card typo" style="padding:8px 22px">
+      <div class="row"><span class="t-cap">Display · Archivo 800</span><div class="t-display">42,8 KM · 2:15 H</div></div>
+      <div class="row"><span class="t-cap">Headline · Archivo 700</span><div class="t-h">Intervall-Runde Stadtpark</div></div>
+      <div class="row"><span class="t-cap">Daten/Labels · Space Mono</span><div class="t-body">ø 19.4 km/h · ▲ 340 m · 64% asphalt</div></div>
+    </div>
+    <p class="muted" style="margin-top:12px;font-size:13.5px">Mono-Font für Zahlen/Labels gibt ein „Instrument/Tacho"-Gefühl — präzise und schnell ablesbar.</p>
+  </section>
+
+  <section>
+    <div class="sec-title">App-Design · Mobile</div>
+    <div class="mock">
+      <div class="phone"><div class="notch"></div><div class="screen">
+        <div class="map">
+          <div class="blk" style="top:130px;left:30px;width:60px;height:40px"></div>
+          <div class="blk" style="top:250px;left:150px;width:80px;height:54px"></div>
+        </div>
+        <div class="topbar"><span class="dot" style="background:#22c55e"></span> HH <span style="opacity:.5">→</span> <span class="dot" style="background:#ef4444"></span> HL</div>
+        <svg width="100%" height="100%" style="position:absolute;inset:0;z-index:1">
+          <path d="M60 150 C 120 200, 90 300, 170 330 S 250 430, 210 470" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="60" cy="150" r="6" fill="#22c55e" stroke="#0d0d0f" stroke-width="2"/><circle cx="210" cy="470" r="6" fill="#ef4444" stroke="#0d0d0f" stroke-width="2"/>
+        </svg>
+        <div class="fab"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>
+        <div class="sheet">
+          <div class="handle"></div>
+          <div style="display:flex;align-items:center;justify-content:space-between"><span class="dist">42,8&nbsp;km</span><span class="badge">mittel</span></div>
+          <div class="stats"><div><small>Fahrzeit</small><b>2:15&nbsp;h</b></div><div><small>Anstieg</small><b>▲ 340&nbsp;m</b></div><div><small>Ø Tempo</small><b>19&nbsp;km/h</b></div></div>
+          <div class="sbar"><span style="width:64%;background:#3B82F6"></span><span style="width:24%;background:#F59E0B"></span><span style="width:12%;background:#94A3B8"></span></div>
+          <div class="cta">Tour speichern</div>
+        </div>
+      </div></div>
+      <div style="flex:1;min-width:240px"><div class="principles">
+        <div class="card p"><b>Puristisch</b><span>Maximaler Kontrast, kein Schnickschnack — Daten im Fokus.</span></div>
+        <div class="card p"><b>Instrument-Feel</b><span>Mono-Zahlen wie auf einem Radcomputer/Tacho.</span></div>
+        <div class="card p"><b>Ein Akzent</b><span>Ultramarin nur für Aktionen &amp; aktive Zustände.</span></div>
+        <div class="card p"><b>Schnell</b><span>Klare Kanten, harte Hierarchie, sofort erfassbar.</span></div>
+      </div></div>
+    </div>
+  </section>
+
+  <footer>RYD · Stil 4 „Mono" — Schwarz/Weiß + Ultramarin, Archivo + Space Mono, brutalist-präzise.</footer>
+</div>
+</body>
+</html>
