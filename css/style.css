@@ -245,6 +245,7 @@ select.input{cursor:pointer}
 /* ===== Mobile Tab-Bar / Record-Sheet – Basis (auf Desktop versteckt) ===== */
 .tabbar{display:none}
 .record-sheet{display:none}
+.sheet-handle{display:none}
 .nav-hud__btn{margin-top:8px;width:100%;background:var(--accent);color:#fff;border:none;border-radius:8px;padding:8px;font-weight:700;font-size:12px;cursor:pointer}
 
 /* Zurück/Wiederherstellen-Buttons (auf der Karte, oben links unter dem Stil-Wähler) */
@@ -273,6 +274,16 @@ select.input{cursor:pointer}
     transition:transform .25s ease;z-index:30;box-shadow:0 -12px 30px rgba(0,0,0,.55);
   }
   .sidebar--open{transform:translateY(0)}
+
+  /* Greifleiste oben am Blatt: nach unten ziehen (oder tippen) zum Schließen */
+  .sheet-handle{
+    display:block;cursor:grab;touch-action:none;
+    padding:8px 0 10px;margin:-4px 0 2px;
+  }
+  .sheet-handle::before{
+    content:"";display:block;width:44px;height:5px;border-radius:3px;
+    background:#4a4a52;margin:0 auto;
+  }
 
   /* untere Tab-Bar */
   .tabbar{

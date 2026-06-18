@@ -15,6 +15,51 @@ function initMobile() {
   document.getElementById("tabRecord").addEventListener("click", () => toggleTab("record"));
   document.getElementById("tabRoutes").addEventListener("click", () => toggleTab("routes"));
   document.getElementById("recToggle").addEventListener("click", toggleRecord);
+  initSheetDrag();
+}
+
+/**
+ * Macht das Bottom-Sheet (Sidebar) nach unten ziehbar: an der Greifleiste ziehen
+ * und über eine Schwelle loslassen schließt das Blatt (gibt die Karte frei).
+ * Ein kurzer Tipp auf die Leiste schließt ebenfalls.
+ */
+function initSheetDrag() {
+  const handle = document.getElementById("sheetHandle");
+  const sheet = document.querySelector(".sidebar");
+  if (!handle || !sheet) return;
+
+  let dragging = false;
+  let startY = 0;
+  let dy = 0;
+
+  handle.addEventListener("pointerdown", (e) => {
+    dragging = true;
+    dy = 0;
+    startY = e.clientY;
+    sheet.style.transition = "none";
+    if (handle.setPointerCapture) {
+      try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+    }
+  });
+
+  window.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+    dy = Math.max(0, e.clientY - startY); // nur nach unten ziehen
+    sheet.style.transform = "translateY(" + dy + "px)";
+  });
+
+  window.addEventListener("pointerup", () => {
+    if (!dragging) return;
+    dragging = false;
+    sheet.style.transition = "";
+    sheet.style.transform = ""; // Klassen-Transform übernimmt wieder
+    if (dy > 90) setMobileTab(null); // weit genug runtergezogen -> schließen
+  });
+
+  // Kurzer Tipp auf die Leiste (ohne nennenswertes Ziehen) schließt das Blatt.
+  handle.addEventListener("click", () => {
+    if (dy < 6) setMobileTab(null);
+  });
 }
 
 function toggleTab(name) {

@@ -10,7 +10,7 @@
   läuft die App einfach ohne Service Worker.
 */
 
-const CACHE = "ryd-v1";
+const CACHE = "ryd-v2";
 
 /* App-Shell, die beim Installieren in den Cache wandert. */
 const SHELL = [
@@ -59,11 +59,18 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
-  // Nur eigene Dateien aus dem Cache bedienen (cache-first, dann Netz).
   // Fremde Hosts (Karten, BRouter, GraphHopper, Nominatim, CDN) immer übers Netz.
-  if (url.origin === self.location.origin) {
-    event.respondWith(
-      caches.match(req).then((hit) => hit || fetch(req).catch(() => caches.match("./index.html")))
-    );
-  }
+  if (url.origin !== self.location.origin) return;
+
+  // Eigene Dateien: NETWORK-FIRST – immer die frische Version laden (Updates
+  // erscheinen sofort). Der Cache ist nur der Offline-Fallback.
+  event.respondWith(
+    fetch(req)
+      .then((res) => {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
+        return res;
+      })
+      .catch(() => caches.match(req).then((hit) => hit || caches.match("./index.html")))
+  );
 });
